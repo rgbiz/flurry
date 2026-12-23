@@ -44,15 +44,22 @@ flowchart LR
 
 **Also.** The Review tab has a daily mix and single-topic drills. There are 503 original questions, weighted like the exam outline. Progress is saved on your device, and online once you sign in.
 
-**Where things live.**
+## What's where
 
-| File | What's in it |
-|---|---|
-| `public/app.js` | The game: units, lessons, readiness, league |
-| `public/questions.js`, `extras.js`, `more.js` | Questions |
-| `public/notes.js` | Why each wrong answer is wrong |
-| `public/merge.js` | Combines progress from different devices |
-| `api/` | GitHub sign-in and online saving |
+```
+public/
+  content/    the subject: settings, questions and diagrams
+  game/       the game itself, one file per job
+  index.html  the page, which lists every file it loads
+  styles.css  how it looks
+  music/      background loops
+api/          GitHub sign-in and online saving
+scripts/      check.mjs, the question check
+docs/         how to use it for another subject
+```
+
+## Use it for something else
+Swap the files in `public/content/` and it becomes a quiz game for any exam or subject. See [docs/new-subject.md](docs/new-subject.md).
 
 ## Run your own
 1. Fork this repo and import it into [Vercel](https://vercel.com).
@@ -70,10 +77,8 @@ The link preview tags in `public/index.html` point at the original site. Change 
 
 To remove a player, delete their file in the Blob store under `players/`.
 
-## Changing things
-Pull requests are welcome. Only people with write access can change this repo; anyone else can suggest a change, and the owner decides whether to take it.
-
-Question ids come from each row's position, so add new questions at the end of a topic and never reorder them.
+## Contributing
+Pull requests are welcome, especially fixes to questions. See [CONTRIBUTING.md](CONTRIBUTING.md). Only people with write access can change this repo, so the owner decides what gets in.
 
 ## Credits
 The game design is inspired by [Duolingo](https://www.duolingo.com): the lesson path, streaks, lives and leagues are their ideas done well. Flurry is not affiliated with, made or endorsed by Duolingo or Snowflake, and uses none of their art or code. All characters and artwork here are original.
