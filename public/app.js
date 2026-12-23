@@ -171,7 +171,7 @@ const SND={ok:[[660,0],[990,.1]],no:[[220,0],[165,.14]],win:[[523,0],[659,.12],[
 /* ---------- background sound ---------- */
 // One quiet loop at a time, chosen per device. '' means off.
 const TRACKS={snowfall:['Snowfall','wind, warm chords, ice chimes'],wind:['Mountain wind','mostly wind'],cabin:['Cozy cabin','slow warm chords'],fire:['Fireplace','soft crackling']};
-const DEFAULT_TRACK='';
+const DEFAULT_TRACK='snowfall';
 let track=DEFAULT_TRACK,bg=null;
 try{const t=localStorage.getItem('flurry-music');if(t!=null)track=t}catch(e){}
 function stopMusic(){if(bg){bg.pause();bg=null}}
