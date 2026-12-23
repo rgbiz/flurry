@@ -20,12 +20,12 @@ UNITS.forEach((u,ui)=>u.topics.forEach(t=>{
 }));
 
 /* ---------- state ---------- */
-const blank=()=>({v:1,q:{},d:{},l:{},ch:{},u:{},tests:{},cheers:{},seen:{},mute:0});
-let INVITE='';
+const blank=()=>({v:1,q:{},d:{},l:{},ch:{},u:{},tests:{},cheers:{},seen:{},b:{},rh:{},aces:{},mute:0});
+let INVITE='', fresh=[];
 let S=blank(), OTHERS=[], synced='phone', saving=false, dirty=false, timer=0;
 function load(){S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){}}
 function merge(o){ if(!o)return; S=window.mergeState(S,o) }
-function save(){ try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){} dirty=true; clearTimeout(timer); timer=setTimeout(push,1200) }
+function save(){ const rd=ME&&readiness(); if(rd&&rd.ready)S.rh[day()]=rd.mid; try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){} dirty=true; clearTimeout(timer); timer=setTimeout(push,1200) }
 async function api(method,body){
   const r=await fetch('/api/state'+(method==='GET'?'?name='+encodeURIComponent(ME):''),{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined,keepalive:method==='PUT'&&JSON.stringify(body).length<60000});
   if(!r.ok)throw new Error(r.status); return r.json();
@@ -37,7 +37,7 @@ let gh=false;
 async function connect(){
   try{let d=await api('GET'); gh=d.github; INVITE=d.invite||'';
     if(gh){ if(!d.login){ME='';view='who'} else if(d.login!==ME){const old=ME;load0(d.login);if(old)merge(JSON.parse(localStorage.getItem('flurry-v1:'+old.toLowerCase())||'null'));d=await api('GET');INVITE=d.invite||'';view='home'} }
-    OTHERS=d.players.filter(p=>p.name!==ME); if(ME){merge(d.me);synced='online';save()}
+    OTHERS=d.players.filter(p=>p.name!==ME); if(ME){merge(d.me);synced='online';fresh=fresh.concat(award());save()}
     if(view!=='lesson'&&view!=='done'&&view!=='fail')render();
   }catch(e){synced='phone'; if(view==='who')render()}
 }
@@ -72,7 +72,40 @@ function readiness(){
   const mid=Math.round(est*100)*10, half=Math.round((40+80*(1-Math.min(1,n/220))+(tests.length?0:30))/10)*10;
   return {doms,n,ready:true,mid,lo:Math.max(0,mid-half),hi:Math.min(1000,mid+half),chance:mid>=GOAL?'Ready':mid>=GOAL-80?'Close':'Not yet'};
 }
-function summary(){const r=readiness();return {week:weekStart(),xp:weekXp(),streak:streak(),units:UNITS.filter((u,i)=>unitDone(i)).length,ready:r.ready?r.mid:null,cheers:S.cheers,day:day()}}
+/* ---------- weekly badges ---------- */
+const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mondayOf=k=>addDays(k,-((new Date(k+'T12:00').getDay()+6)%7));
+const weekDays=w=>[0,1,2,3,4,5,6].map(i=>addDays(w,i));
+const weekTotal=w=>weekDays(w).reduce((a,k)=>a+(S.d[k]?S.d[k].x:0),0);
+const BADGES={win:['Week winner','Most XP','#d9902b','<path d="M-18 12L-22-12l12 9L0-18l10 15 12-9-4 24z"/>'],
+  week:['Full week','Goal every day','#e8637f','<path d="M3-20c2 9 13 10 13 21a16 16 0 01-32 0c0-8 6-9 6-15 4 2 6 4 6 8 4-4 6-8 7-14z"/>'],
+  star:['Unit star','Ace a review','#7d6bf0','<path d="M0-20l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/>'],
+  up:['Climber','Score went up','#179f9a','<path d="M0-20L18 0H8v18H-8V0h-10z"/>']};
+// Badges are handed out once, the first time the app is open after a week ends.
+function award(){
+  const wk=mondayOf(day()), last=addDays(wk,-7); let won=[];
+  const theirs=(p,w)=>{const m=p.summary||{};return m.week===w?m.xp:m.prev&&m.prev.week===w?m.prev.xp:0};
+  [...new Set(Object.keys(S.d).map(mondayOf))].filter(w=>w<wk&&!S.b[w]).sort().forEach(w=>{
+    const days=weekDays(w), mine=weekTotal(w), got=[];
+    if(w===last&&mine>0&&OTHERS.length&&OTHERS.every(p=>mine>=theirs(p,w)))got.push('win');
+    if(days.every(k=>REST.includes(k)||met(k)))got.push('week');
+    if(days.some(k=>S.aces[k]))got.push('star');
+    const before=Object.keys(S.rh).filter(k=>k<w).sort().pop(), inWeek=days.filter(k=>S.rh[k]!=null);
+    if(inWeek.length&&S.rh[inWeek[inWeek.length-1]]>S.rh[before||inWeek[0]])got.push('up');
+    S.b[w]=got; if(w===last)won=got;
+  });
+  return won;
+}
+function badge(id,count,on){
+  const [name,how,col,icon]=BADGES[id];
+  return el('div','badge',`<svg viewBox="-46 -46 92 92" aria-hidden="true"><polygon points="0,-40 34.6,-20 34.6,20 0,40 -34.6,20 -34.6,-20" fill="${on?col:'#2a3b50'}" stroke="${on?col:'#3a4e66'}" stroke-width="6" stroke-linejoin="round"/><g fill="${on?'#fff':'#56708c'}">${icon}</g></svg><b>${name}</b><small>${how}</small>${count?`<em>x${count}</em>`:''}`);
+}
+function wonPopup(ids){
+  const m=el('div','modal'),c=el('div'),row=el('div','won');ids.forEach(i=>row.append(badge(i,0,true)));
+  c.append(tx('p','','Last week'),tx('h3','',ids.length===1?'You won a badge!':'You won '+ids.length+' badges!'),row,btn('big','Nice',()=>m.remove()));
+  m.append(c);document.body.append(m);beep(SND.win);confetti();
+}
+function summary(){const r=readiness();return {prev:{week:addDays(mondayOf(day()),-7),xp:weekTotal(addDays(mondayOf(day()),-7))},week:weekStart(),xp:weekXp(),streak:streak(),units:UNITS.filter((u,i)=>unitDone(i)).length,ready:r.ready?r.mid:null,cheers:S.cheers,day:day()}}
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -91,6 +124,9 @@ function yeti(mood){ const mouth=mood==='sad'?'M48 82q12-9 24 0':mood==='wow'?'M
  <path d="${mouth}" stroke="#12243a" stroke-width="4" stroke-linecap="round" fill="${mood==='wow'?'#12243a':'none'}"/>
  <path d="M26 92q34 16 68 0l-4 13q-30 12-60 0z" fill="#ff7d97"/><path d="M80 102l10 22-13 1-6-20z" fill="#ff7d97"/>
  <ellipse cx="38" cy="120" rx="14" ry="7" fill="#9fdcff"/><ellipse cx="82" cy="120" rx="14" ry="7" fill="#9fdcff"/></svg>` }
+// each unit has its own friend (friends.js); mixed reviews keep the yeti
+const pal=(ui,mood)=>window.CREW[ui%window.CREW.length].svg(mood);
+const lpal=mood=>{const ui=L.kind==='unit'?L.ui:L.kind==='topic'?TOPICS.find(t=>t.id===L.id).ui:null;return ui==null?yeti(mood):pal(ui,mood)};
 const I={
  flame:c=>`<svg viewBox="0 0 24 24"><path d="M13 2c1 5 7 6 7 12a8 8 0 01-16 0c0-4 3-5 3-8 2 1 3 2 3 4 2-2 3-5 3-8z" fill="${c}"/></svg>`,
  gem:`<svg viewBox="0 0 24 24"><path d="M12 2l9 7-9 13L3 9z" fill="#7fd4ff"/><path d="M12 2l4 7-4 13-4-13z" fill="#c4ecff"/></svg>`,
@@ -192,6 +228,7 @@ function render(){
   [['home','Learn',I.home],['review','Review',I.redo],['stats','Progress',I.chart],['league','League',I.cup]].forEach(([v,n,ic])=>{const b=el('button',view===v?'on':'',ic+`<span>${n}${v==='review'&&due().length?' ('+due().length+')':''}</span>`);b.onclick=()=>{view=v;render()};nav.append(b)});
   app.append(nav);
   ({home,review,stats,league})[view](main);
+  if(fresh.length){const ids=[...new Set(fresh)];fresh=[];wonPopup(ids)}
   const cheer=OTHERS.filter(p=>p.summary&&p.summary.cheers&&p.summary.cheers[ME]===day()&&S.seen[p.name]!==day());
   if(cheer.length){cheer.forEach(p=>S.seen[p.name]=day());save();beep(SND.ok);confetti();modal('You got a cheer',cheer.map(p=>p.name).join(' and ')+' cheered you on today.',[['big','Nice']])}
 }
@@ -201,7 +238,7 @@ function home(main){
     const head=el('div','unit '+u.color,I.cap+`<small>UNIT ${ui+1} OF ${UNITS.length}</small><b></b>`);$('b',head).textContent=u.name;main.append(head);
     const path=el('div','path '+u.color);main.append(path);
     const open=unlocked(idx);
-    const side=el('button','side '+(ui%2?'r':'l')+(open?'':' dim'),yeti(open?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<unitRec(ui).stars?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.300l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
+    const side=el('button','side '+(ui%2?'r':'l')+(open?'':' dim'),pal(ui,open?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<unitRec(ui).stars?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.300l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
     side.type='button';side.setAttribute('aria-label','Unit review: '+u.name+', '+unitRec(ui).stars+' of 3 stars');side.onclick=()=>unitPanel(ui);
     const off=[0,46,66,46,0,-46,-66,-46];
     u.topics.forEach((t,j)=>{
@@ -282,6 +319,9 @@ function league(main){
     if(r.name!==ME){const sent=S.cheers[r.name]===day();const b=btn('cheer',sent?'Cheered':'Cheer 👏',()=>{S.cheers[r.name]=day();save();beep(SND.ok);confetti();render()});b.disabled=sent;c.append(b)}
     w.append(c)});
   if(!OTHERS.length)w.append(tx('p','kind','No friends here yet. Send them your invite link.'));
+  const count=id=>Object.values(S.b).filter(a=>a.includes(id)).length, total=Object.keys(BADGES).reduce((a,id)=>a+count(id),0);
+  const grid=el('div','badges');Object.keys(BADGES).forEach(id=>grid.append(badge(id,count(id),count(id)>0)));
+  w.append(el('div','bhead',`<b>Your badges</b><span>${total} earned</span>`),grid);
   w.append(btn('big ice','Invite a friend',async()=>{const url=location.origin+'/'+(INVITE?'?invite='+INVITE:'');try{if(navigator.share)await navigator.share({title:'Flurry: SnowPro quest',url});else{await navigator.clipboard.writeText(url);modal('Link copied','Text it to your friend.',[['big','OK']])}}catch(e){}}));
 }
 function who(){
@@ -323,7 +363,7 @@ function lesson(){
 
   if(it.type==='c'||it.type==='p'){
     const stem=missedBefore&&it.alt?it.alt:it.s;
-    if(it.type==='c'){const say=el('div','say');say.append(el('div','m',yeti('happy')),tx('div','bubble',stem));q.append(say)}
+    if(it.type==='c'){const say=el('div','say');say.append(el('div','m',lpal('happy')),tx('div','bubble',stem));q.append(say)}
     else{q.append(tx('h2','',stem));if(it.pic)q.append(el('div','pic',it.pic))}
     const need=it.a.length,sel=new Set();
     const opts=shuffle(it.a.concat(it.w)).map(v=>{const art=v.startsWith('<svg'),b=art?el('button','opt',v):btn('opt',v);b.type='button';b._v=v;
@@ -364,14 +404,14 @@ function lesson(){
 }
 function finishSession(){
   if(L.kind==='topic')S.l[L.id]=(S.l[L.id]||0)+1;
-  if(L.kind==='unit'){const r=unitRec(L.ui);r.runs[day()]=(r.runs[day()]||0)+1;if(L.right>=9&&r.starDay!==day()&&r.stars<3){r.stars++;r.starDay=day();L.star=true}}
+  if(L.kind==='unit'){const r=unitRec(L.ui);r.runs[day()]=(r.runs[day()]||0)+1;if(L.right>=9&&r.starDay!==day()&&r.stars<3){r.stars++;r.starDay=day();L.star=true}if(L.right>=9)S.aces[day()]=1}
   const k=day(),d=S.d[k]||(S.d[k]={n:0,x:0,c:0}),bonus=L.kind==='topic'?L.hearts*2:0;d.x+=bonus;L.xp+=bonus;
   L.secs=Math.round((Date.now()-L.t0)/1000);L.newStreak=!L.wasMet&&met(k);save();beep(SND.win);confetti();render();
 }
 function finished(){
   const main=el('main'),c=el('div','center');main.append(c);app.append(main);
   const t=today(),goal=goalFor(day()),left=Math.max(0,goal-t.n);
-  c.append(el('div','m',yeti('wow')),tx('h1','',L.newStreak?streak()+' day streak!':L.star?'Star earned!':L.kind==='topic'?'Lesson complete!':'Review complete!'));
+  c.append(el('div','m',lpal('wow')),tx('h1','',L.newStreak?streak()+' day streak!':L.star?'Star earned!':L.kind==='topic'?'Lesson complete!':'Review complete!'));
   const acc=L.first?Math.round(L.right/L.first*100):0;
   c.append(el('div','cards',`<div style="--c:#ffd166"><small>XP</small><b>${L.xp}</b></div><div style="--c:#3fe0b0"><small>Accuracy</small><b>${acc}%</b></div><div style="--c:#7fd4ff"><small>Time</small><b>${L.secs/60|0}:${String(L.secs%60).padStart(2,'0')}</b></div>`));
   const miss=L.first-L.right;
@@ -382,7 +422,7 @@ function finished(){
 }
 function failed(){
   const main=el('main'),c=el('div','center');main.append(c);app.append(main);
-  c.append(el('div','m',yeti('sad')),tx('h1','','Out of lives'),tx('p','','Your answers still count toward today. Try the lesson again with a fresh mix.'),btn('big','Try again',()=>startTopic(TOPICS.find(t=>t.id===L.id))),btn('link','Back to path',()=>{view='home';render()}));
+  c.append(el('div','m',lpal('sad')),tx('h1','','Out of lives'),tx('p','','Your answers still count toward today. Try the lesson again with a fresh mix.'),btn('big','Try again',()=>startTopic(TOPICS.find(t=>t.id===L.id))),btn('link','Back to path',()=>{view='home';render()}));
 }
 
 /* ---------- boot ---------- */
