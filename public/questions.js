@@ -41,7 +41,7 @@ window.UNITS = [
  {name:"Virtual warehouses", color:"violet", topics:[
   {id:"wh", name:"Warehouse basics", q:[
    ["How is warehouse compute billed?","A warehouse starts, runs 10 seconds, then suspends. What is the billing rule?",["Per second, 60 second minimum per start"],["Per query","Per hour, rounded up","Per GB scanned"],"Billing is per second with a 60 second minimum each time it resumes."],
-   ["How many credits per hour does a Medium standard warehouse use?","XS is 1 credit an hour. What is Medium?",["4"],["2","3","8"],"Each size doubles: XS 1, S 2, M 4, L 8."],
+   ["How many credits per hour does a Medium Gen1 standard warehouse use?","XS is 1 credit an hour. What is Medium?",["4"],["2","3","8"],"Each size doubles: XS 1, S 2, M 4, L 8."],
    ["What happens to running queries when you resize a warehouse?","You go from S to L mid-query. What does the running query get?",["It finishes on the old size"],["It restarts on the new size","It is cancelled","It pauses until the resize ends"],"New size applies to queued and new queries only."],
    ["What is lost when a warehouse suspends?","Auto-suspend kicks in. Which cache is cleared?",["Its local disk cache"],["The result cache","Table metadata","Query history"],"The warehouse cache lives on its compute. The result cache is in cloud services."],
    ["Large, slow, complex queries are spilling to disk. What helps most?","A heavy sort runs out of memory on one warehouse. Best fix?",["Scale up to a bigger size"],["Add more clusters","Lower auto-suspend","Add a resource monitor"],"Bigger size = more memory and compute per query."],
