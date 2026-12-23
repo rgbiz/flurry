@@ -198,7 +198,8 @@ function home(main){
     const head=el('div','unit '+u.color,I.cap+`<small>UNIT ${ui+1} OF ${UNITS.length}</small><b></b>`);$('b',head).textContent=u.name;main.append(head);
     const path=el('div','path '+u.color);main.append(path);
     const open=unlocked(idx);
-    const side=el('div','side '+(ui%2?'r':'l')+(open?'':' dim'),yeti(open?'happy':'sad'));side.style.top='110px';
+    const side=el('button','side '+(ui%2?'r':'l')+(open?'':' dim'),yeti(open?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<unitRec(ui).stars?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.300l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
+    side.type='button';side.setAttribute('aria-label','Unit review: '+u.name+', '+unitRec(ui).stars+' of 3 stars');side.onclick=()=>unitPanel(ui);
     const off=[0,46,66,46,0,-46,-66,-46];
     u.topics.forEach((t,j)=>{
       const i=idx++,tp=TOPICS[i],done=passed(t.id),can=unlocked(i),cur=can&&!done;
@@ -213,7 +214,6 @@ function home(main){
       path.append(n);
     });
     path.append(side);
-    const rv=el('button','urev'+(unitDone(ui)?'':' dim')+(ui%2?' l':' r'),I.redo+'<span>Unit review</span><i>'+'★'.repeat(unitRec(ui).stars)+'☆'.repeat(3-unitRec(ui).stars)+'</i>');rv.type='button';rv.onclick=()=>unitPanel(ui);path.append(rv);
     const all=u.topics.every(t=>passed(t.id)),got=S.ch[ui];
     const chest=el('button','',I.chest(!!got));chest.setAttribute('aria-label','Unit reward chest');
     chest.onclick=()=>{ if(got||!all){modal(got?'Chest already opened':'Locked chest',got?'You earned this one.':'Finish every lesson in this unit to open it.',[['big ice','OK']]);return}
