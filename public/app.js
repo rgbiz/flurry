@@ -60,6 +60,8 @@ const unitDone=ui=>UNITS[ui].topics.every(t=>(S.l[t.id]||0)>0);
 const right=r=>r.ok!=null?r.ok:(r.b<0?1:0);
 function domainScore(ids){const all=ids.flatMap(i=>BY[i]),seen=all.filter(o=>S.q[o.id]),c=seen.reduce((a,o)=>a+right(S.q[o.id]),0);
   const cov=seen.length/all.length, acc=(c+2)/(seen.length+4); return {n:seen.length,pct:seen.length?c/seen.length:0,est:cov*acc+(1-cov)*.45}}
+// Rob's readiness goal, in tenths of a percent (800 = 80%). The real exam passes at 750 of 1000.
+const GOAL=800;
 function readiness(){
   const doms=DOMAINS.map(([name,w,ids])=>Object.assign({name,w},domainScore(ids)));
   const n=doms.reduce((a,d)=>a+d.n,0), tests=Object.values(S.tests).sort((a,b)=>a.t-b.t).slice(-3);
@@ -67,7 +69,7 @@ function readiness(){
   let est=doms.reduce((a,d)=>a+d.w*d.est,0)/100;
   if(tests.length){const tw=tests.reduce((a,t,i)=>a+t.pct*(i+1),0)/tests.reduce((a,t,i)=>a+i+1,0)/100; est=n<80?tw:tw*.6+est*.4}
   const mid=Math.round(est*100)*10, half=Math.round((40+80*(1-Math.min(1,n/220))+(tests.length?0:30))/10)*10;
-  return {doms,n,ready:true,mid,lo:Math.max(0,mid-half),hi:Math.min(1000,mid+half),chance:mid>=790?'Likely':mid>=710?'Close':'Not yet'};
+  return {doms,n,ready:true,mid,lo:Math.max(0,mid-half),hi:Math.min(1000,mid+half),chance:mid>=GOAL?'Ready':mid>=GOAL-80?'Close':'Not yet'};
 }
 function summary(){const r=readiness();return {week:weekStart(),xp:weekXp(),streak:streak(),units:UNITS.filter((u,i)=>unitDone(i)).length,ready:r.ready?r.mid:null,cheers:S.cheers,day:day()}}
 
@@ -242,15 +244,16 @@ function review(main){
   const b=el('div','panel');b.append(tx('b','','Unit reviews'));b.append(tx('p','','Open once you pass every lesson in a unit. Replay as often as you like.'));
   UNITS.forEach((u,ui)=>{const x=btn('opt',(unitDone(ui)?'':'🔒 ')+u.name+'  '+'★'.repeat(unitRec(ui).stars),()=>unitPanel(ui));b.append(x)});w.append(b);
 }
-// one score, a 0 to 1000 track with the likely range and the pass line, and the gap
+// one score, a 0 to 100% track with the likely range and the goal line, and the gap
 function meter(r){
-  const PASS=750, gap=PASS-r.mid, pct=v=>v/10+'%', chip={'Likely':'good','Close':'near','Not yet':'far'}[r.chance];
+  const n=v=>Math.round(v/10), mid=n(r.mid), lo=n(r.lo), hi=n(r.hi), goal=n(GOAL), gap=goal-mid;
+  const chip={'Ready':'good','Close':'near','Not yet':'far'}[r.chance];
   const m=el('div','meter');
-  m.setAttribute('aria-label','Estimated '+r.mid+' out of 1000, likely '+r.lo+' to '+r.hi+', passing is '+PASS+'. '+r.chance+'.');
-  m.innerHTML=`<div class="score"><b>${r.mid}</b><span>/ 1000</span><em class="${chip}">${r.chance}</em></div>
-<div class="track"><i class="zone" style="left:${pct(PASS)}"></i><i class="range" style="left:${pct(r.lo)};width:${pct(r.hi-r.lo)}"></i><i class="line" style="left:${pct(PASS)}"><span>Pass ${PASS}</span></i><i class="dot" style="left:${pct(r.mid)}"></i></div>
-<div class="likely">likely ${r.lo} to ${r.hi}</div>
-<div class="gap"><b>${gap>0?gap+' points to pass':gap<0?-gap+' points above pass':'Right at the pass line'}</b><span>Rough estimate</span></div>`;
+  m.setAttribute('aria-label','Readiness about '+mid+' percent, likely '+lo+' to '+hi+', goal '+goal+'. '+r.chance+'.');
+  m.innerHTML=`<div class="score"><b>${mid}%</b><em class="${chip}">${r.chance}</em></div>
+<div class="track"><i class="zone" style="left:${goal}%"></i><i class="range" style="left:${lo}%;width:${hi-lo}%"></i><i class="line" style="left:${goal}%"><span>Goal ${goal}%</span></i><i class="dot" style="left:${mid}%"></i></div>
+<div class="likely">likely ${lo} to ${hi}%</div>
+<div class="gap"><b>${gap>0?gap+' points to your goal':gap<0?-gap+' points above your goal':'Right on your goal'}</b><span>Rough estimate</span></div>`;
   return m;
 }
 function stats(main){
@@ -274,7 +277,7 @@ function league(main){
   const mine=summary(), wk=weekStart();
   const rows=[{name:ME,summary:mine},...OTHERS].map(p=>{const m=p.summary||{};return {name:p.name,xp:m.week===wk?m.xp:0,streak:m.day>=day(-1)?m.streak||0:0,units:m.units||0,ready:m.ready}}).sort((a,b)=>b.xp-a.xp);
   rows.forEach((r,i)=>{const c=el('div','panel rank'+(r.name===ME?' me':''));
-    c.append(tx('b','',['🥇','🥈','🥉'][i]||String(i+1)));const mid=el('div');mid.append(tx('b','',r.name),tx('p','','Streak '+r.streak+' · '+r.units+'/'+UNITS.length+' units'+(r.ready?' · est. '+r.ready:'')));c.append(mid,tx('b','xp',r.xp+' XP'));
+    c.append(tx('b','',['🥇','🥈','🥉'][i]||String(i+1)));const mid=el('div');mid.append(tx('b','',r.name),tx('p','','Streak '+r.streak+' · '+r.units+'/'+UNITS.length+' units'+(r.ready?' · '+Math.round(r.ready/10)+'% ready':'')));c.append(mid,tx('b','xp',r.xp+' XP'));
     if(r.name!==ME){const sent=S.cheers[r.name]===day();const b=btn('cheer',sent?'Cheered':'Cheer 👏',()=>{S.cheers[r.name]=day();save();beep(SND.ok);confetti();render()});b.disabled=sent;c.append(b)}
     w.append(c)});
   if(!OTHERS.length)w.append(tx('p','kind','No friends here yet. Send them the link once they are on the player list.'));
