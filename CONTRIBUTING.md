@@ -1,5 +1,7 @@
 # Contributing
 
+Flurry Dojo is a forkable template for gamified studying. Improvements to the game help every copy; fixes to the questions help the SnowPro Core example that ships here.
+
 Pull requests are welcome. The most useful ones fix a wrong answer, sharpen an explanation or add a good question.
 
 Only use your own words. Do not copy questions from paid courses, practice exams or other people's material.

@@ -1,12 +1,16 @@
 # Flurry Dojo
 
-**A forkable, gamified study tool for any exam or subject.** Bring your own questions and you get daily lessons, streaks, spaced review, a readiness score and a small league with friends.
+**A forkable, gamified study tool. Fork it, add your own questions, and study anything as a daily game.**
 
-This copy is set up for the SnowPro Core (COF-C03) exam. That is only the first use: [make it yours](#make-it-yours).
+## Why it exists
 
-**Play the SnowPro copy:** https://flurrydojo.vercel.app (the live league is invite-only)
+Studying is easier to stick with when it feels like a game. Flurry Dojo turns a subject into short daily lessons, with a streak to keep and a few friends to keep you honest. It is built to be copied: the game stays the same and you bring what you want to learn.
 
-> **This is just for fun.** It was built quickly by a few people studying for an exam and should be treated that way. It is not official exam prep, the questions are not all verified, and the readiness score is a rough guess. Check anything important against Snowflake's own documentation and study guide.
+| It is | It is not |
+|---|---|
+| A template for any exam or subject | Only a Snowflake app |
+| Daily practice and memory, in small pieces | A replacement for courses or practice exams |
+| Free, open source and yours to change | Official or affiliated with anyone |
 
 ## Make it yours
 
@@ -14,7 +18,15 @@ This copy is set up for the SnowPro Core (COF-C03) exam. That is only the first 
 2. Swap the files in `public/content/` for your own subject: settings and questions, no database.
 3. Put it online for free.
 
-Certification, driving theory, a language: the game stays, the content changes. Step by step: [docs/new-subject.md](docs/new-subject.md).
+Certification, driving theory, a language: all fine. Step by step: [docs/new-subject.md](docs/new-subject.md).
+
+## The example: SnowPro Core
+
+This repo ships set up for the SnowPro Core (COF-C03) exam, so you can see a full one working.
+
+**Play it:** https://flurrydojo.vercel.app (the league is invite-only)
+
+> **This is just for fun.** It was built quickly by a few people studying for that exam and should be treated that way. It is not official exam prep, the questions are not all verified, and the readiness score is a rough guess. Check anything important against Snowflake's own documentation and study guide.
 
 ## How it works
 
