@@ -1,1 +1,1 @@
-{ "name": "flurry", "private": true, "type": "module", "dependencies": { "@vercel/blob": "^2" } }
+{ "name": "flurry", "private": true, "license": "MIT", "type": "module", "dependencies": { "@vercel/blob": "^2" } }
