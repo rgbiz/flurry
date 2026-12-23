@@ -254,7 +254,9 @@ function render(){
   const me=el('button','avatar',avatarFor(ME,AV));me.type='button';me.setAttribute('aria-label','You. Open the league');me.onclick=()=>{view='league';render()};
   top.append(me,el('div','stat',I.flame(met(day())?'#ff9f45':'#56708c')+`<span>${streak()}</span>`),el('div','stat',I.gem+`<span>${xp()}</span>`),el('div','stat',I.target+`<span>${t.n}/${goal}</span>`));
   const gl=el('div','goal',`<small><span>${t.n>=goal?'Daily goal done. Streak safe!':'Today: answer '+goal+' questions'}</span><span>${Math.max(0,goal-t.n)?Math.max(0,goal-t.n)+' to go':'+extra'}</span></small><div class="bar gold"><i style="width:${Math.min(100,t.n/goal*100)}%"></i></div>`);
-  const main=el('main');app.append(top,gl,main);
+  const main=el('main');app.append(top,gl);
+  if(view==='home')app.append(readyLine());
+  app.append(main);
   const nav=el('nav','tabs');
   [['home','Learn',I.home],['review','Review',I.redo],['stats','Progress',I.chart],['league','League',I.cup]].forEach(([v,n,ic])=>{const b=el('button',view===v?'on':'',ic+`<span>${n}${v==='review'&&due().length?' ('+due().length+')':''}</span>`);b.onclick=()=>{view=v;render()};nav.append(b)});
   app.append(nav);
@@ -263,43 +265,54 @@ function render(){
   const cheer=OTHERS.filter(p=>p.summary&&p.summary.cheers&&p.summary.cheers[ME]===day()&&S.seen[p.name]!==day());
   if(cheer.length){cheer.forEach(p=>S.seen[p.name]=day());save();beep(SND.ok);confetti();modal('You got a cheer',cheer.map(p=>p.name).join(' and ')+' cheered you on today.',[['big','Nice']])}
 }
+// exam readiness stays pinned under today's goal; tap it for the detail
+function readyLine(){
+  const r=readiness(),now=r.ready?Math.round(r.mid/10):null,goal=GOAL/10;
+  const b=el('button','ready','<small><span></span><span></span></small><div class="bar"><i></i><u></u></div>');b.type='button';
+  const [a,c]=b.querySelectorAll('span');
+  a.textContent=now==null?'Exam readiness':'Exam readiness '+now+'%';
+  c.textContent=now==null?'shows after '+Math.max(0,80-r.n)+' more questions':'goal '+goal+'%';
+  $('i',b).style.width=(now||0)+'%';$('u',b).style.left=goal+'%';
+  $('i',b).style.background=now==null?'':now>=goal?'var(--mint)':now>=goal-8?'var(--gold)':'var(--rose)';
+  b.onclick=()=>{view='stats';render()};return b;
+}
 function home(main){
-  const r=readiness(),done=doneUnits(),cur=Math.min(done,UNITN-1),top=done>=UNITN,summit=top&&r.ready&&r.mid>=GOAL;
+  const r=readiness(),done=doneUnits(),top=done>=UNITN,summit=top&&r.ready&&r.mid>=GOAL;
   const goal=GOAL/10,now=r.ready?Math.round(r.mid/10):null;
-  const head=el('div','unit '+UNITS[cur%UNITS.length].color,I.cap+'<small></small><b></b>');
-  $('small',head).textContent=top?'ALL '+UNITN+' UNITS DONE':'UNIT '+(cur+1)+' OF '+UNITN;
-  $('b',head).textContent=now==null?'Readiness shows after '+Math.max(0,80-r.n)+' more questions':'Readiness '+now+'% · goal '+goal+'%';
-  main.append(head);
+  let current=null;
+  for(let n=0;n<UNITN;n++){
+    const full=unitFull(n),here=!top&&n===done,open=full||here,color=UNITS[n%UNITS.length].color;
+    const head=el('div','unit '+color,I.cap+'<small></small><b></b>');
+    const stops=STYLES.filter((x,i)=>S.k[n+'.'+i]).length;
+    $('small',head).textContent='UNIT '+(n+1)+' OF '+UNITN;
+    $('b',head).textContent=full?'Done':stops+' of '+STYLES.length+' stops';
+    main.append(head);
+    const path=el('div','path '+color);main.append(path);
+    const sway=[0,46,66,46,0,-46],sign=n%2?-1:1;
+    const at=here?STYLES.findIndex((x,i)=>!S.k[n+'.'+i]):-1;
+    STYLES.forEach((x,i)=>{
+      const ok=!!S.k[n+'.'+i],can=ok||i===at;
+      const d=el('div','node '+(ok?'done':can?'':'locked'));d.style.setProperty('--x',sway[i]*sign+'px');
+      const b=el('button','disc',ok?I.check:can?I.star:I.lock);b.setAttribute('aria-label',x[1]+' · '+x[2]+', unit '+(n+1)+(can?'':' (locked)'));
+      b.onclick=()=>can?startLesson(n,i):modal(x[1],n>done?'Finish the units above first. Ahead of schedule is fine: play as many as you like.':'Finish the stop before it to open this one.',[['big ice','Got it']]);
+      d.append(b,tx('div','name',x[1]+' · '+x[2]));
+      if(i===at){d.classList.add('now');d.append(tx('div','start','START'));current=d}
+      path.append(d);
+    });
+    const side=el('button','side '+(n%2?'r':'l')+(open?'':' dim'),pal(n,open?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<((S.xs[n]||{}).stars||0)?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
+    side.type='button';side.setAttribute('aria-label','Extra practice, unit '+(n+1)+', '+((S.xs[n]||{}).stars||0)+' of 3 stars');side.onclick=()=>extraPanel(n);path.append(side);
+    const key='u'+n,got=S.ch[key];
+    const chest=el('button','',I.chest(!!got));chest.setAttribute('aria-label','Unit '+(n+1)+' reward chest');
+    chest.onclick=()=>{ if(got||!full){modal(got?'Chest already opened':'Locked chest',got?'You earned this one.':'Finish all six stops in this unit to open it.',[['big ice','OK']]);return}
+      S.ch[key]=1;const k=day(),d=S.d[k]||(S.d[k]={n:0,x:0,c:0});d.x+=50;save();beep(SND.win);confetti();render();modal('+50 XP','Unit '+(n+1)+' cleared. Nice work.',[['big','Sweet']])};
+    path.append(chest);
+  }
   const peak=el('div','peak'+(summit?' won':''),'<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M0 110L100 18L200 110z" fill="#1d3352"/><path d="M100 18L130 46L116 43L104 58L90 41L72 44z" fill="#eef8ff"/><path d="M100 18V0" stroke="#ffd166" stroke-width="4"/><path d="M102 1L126 8L102 17z" fill="#ffd166"/></svg>');
   peak.append(tx('b','',summit?'Summit reached':'Summit'),tx('p','',summit?'All units done and '+goal+'% ready. Book the exam.':'Needs all '+UNITN+' units and '+goal+'% ready.'));
   if(top){if(!summit)peak.append(tx('p','',now==null||now<goal?'Keep playing summit packs, and add a new Udemy score.':''));peak.append(btn('big',summit?'Play a summit pack':'Summit pack: your weak spots',startPack))}
-  main.append(peak);
-  let current=null;
-  // drawn top down so you climb upwards
-  for(let n=UNITN-1;n>=0;n--){
-    const full=unitFull(n),here=!top&&n===cur,color=UNITS[n%UNITS.length].color;
-    const path=el('div','path '+color+(here?'':' short'));main.append(path);
-    const sway=[14,40,60,40,20,44],sign=n%2?-1:1; // always leaning away from the friend's side
-    const node=(cls,icon,label,x,fn)=>{const d=el('div','node '+cls);d.style.setProperty('--x',x+'px');const b=el('button','disc',icon);b.setAttribute('aria-label',label);b.onclick=fn;d.append(b,tx('div','name',label));path.append(d);return d};
-    if(here){
-      path.append(tx('div','kind','Unit '+(n+1)+' · about an hour'));
-      const at=STYLES.findIndex((x,i)=>!S.k[n+'.'+i]);
-      for(let i=STYLES.length-1;i>=0;i--){
-        const ok=!!S.k[n+'.'+i],open=ok||i===at;
-        const d=node(ok?'done':open?'':'locked',ok?I.check:open?I.star:I.lock,STYLES[i][1]+' · '+STYLES[i][2],sway[i]*sign,
-          ()=>open?startLesson(n,i):modal(STYLES[i][1],'Finish the lesson before it to open this one.',[['big ice','Got it']]));
-        if(i===at){d.classList.add('now');d.append(tx('div','start','START'));current=d}
-      }
-    }else node(full?'done':'locked',full?I.check:I.lock,'Unit '+(n+1),sway[n%6]*sign,
-      ()=>full?extraPanel(n):modal('Unit '+(n+1),'Finish the units below it first. Ahead of schedule is fine: play as many as you like.',[['big ice','Got it']]));
-    if(here||full){
-      const side=el('button','side '+(n%2?'r':'l')+(full?'':' dim'),pal(n,full?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<extraRec(n).stars?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
-      side.type='button';side.setAttribute('aria-label','Extra practice, unit '+(n+1)+', '+extraRec(n).stars+' of 3 stars');side.onclick=()=>extraPanel(n);path.append(side);
-    }
-  }
-  main.append(el('div','pad'));
-  if(current&&Object.keys(S.k).length) requestAnimationFrame(()=>current.scrollIntoView({block:'center'}));
-  else if(!top) requestAnimationFrame(()=>{main.scrollTop=main.scrollHeight});
+  main.append(peak,el('div','pad'));
+  const target=top?peak:current;
+  if(target&&Object.keys(S.k).length) requestAnimationFrame(()=>target.scrollIntoView({block:'center'}));
   checkIn();
 }
 // at units 10 and 20: where you are heading and what to fix
@@ -477,7 +490,7 @@ function lesson(){
 function finishSession(){
   const k=day(),d=S.d[k]||(S.d[k]={n:0,x:0,c:0});
   let bonus=L.lives?L.hearts*2:0;
-  if(L.kind==='path'){const was=unitFull(L.n);S.k[L.n+'.'+L.i]=S.k[L.n+'.'+L.i]||Date.now();if(!was&&unitFull(L.n)){L.cleared=L.n+1;bonus+=50}}
+  if(L.kind==='path'){const was=unitFull(L.n);S.k[L.n+'.'+L.i]=S.k[L.n+'.'+L.i]||Date.now();if(!was&&unitFull(L.n))L.cleared=L.n+1}
   if(L.kind==='extra'){const r=extraRec(L.n);if(L.right>=9&&r.starDay!==day()&&r.stars<3){r.stars++;r.starDay=day();L.star=true}if(L.right>=9)S.aces[day()]=1}
   d.x+=bonus;L.xp+=bonus;
   L.secs=Math.round((Date.now()-L.t0)/1000);L.newStreak=!L.wasMet&&met(k);save();beep(SND.win);confetti();render();
