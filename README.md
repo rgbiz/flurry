@@ -11,6 +11,7 @@ A snowy, game-style study app for the SnowPro Core (COF-C03) exam. A few friends
 - 295 original items: multiple choice, matching, fill in the blank, ordering and picture questions, with hints
 - Daily goal (30 questions on weekdays, 15 on weekends), streaks, XP and 3 lives per lesson
 - Missed questions come back after 1, 3 and 7 days
+- After each answer: why the right one is right, and why each wrong option is wrong
 - Unit reviews that unlock when you finish a unit, with up to 3 stars
 - A readiness meter with an 80% goal, which you can feed practice test scores
 - A weekly league with cheers, badges and a winter-gear avatar for each player

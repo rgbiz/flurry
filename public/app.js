@@ -337,6 +337,20 @@ function who(){
 }
 
 /* ---------- lesson ---------- */
+// after an answer: why your pick was wrong, why the right one is right, and the rest on request
+const whyNot=(it,v)=>((window.NOTES||{})[it.id]||[])[it.w?it.w.indexOf(v):-1];
+function whyCard(cls,label,note){const c=el('div','card '+cls);c.append(tx('b','',label));if(note)c.append(tx('p','',note));return c}
+function explain(body,it,ok,detail,picks){
+  const name=v=>v.startsWith('<svg')?'the picture marked in red':v;
+  if(it.type==='m'){body.append(tx('p','',(window.MATCH||{})[it.id]||''));return}
+  picks.forEach(v=>body.append(whyCard('bad','Your pick: '+name(v),whyNot(it,v))));
+  if(!ok&&detail)body.append(whyCard('good','Correct: '+detail,it.why));
+  else if(it.why)body.append(tx('p','',it.why));
+  const rest=(it.w||[]).filter(v=>!picks.includes(v)&&whyNot(it,v));
+  if(!rest.length)return;
+  const more=btn('more','Why the other options are wrong',()=>{more.replaceWith(...rest.map(v=>whyCard('',v.startsWith('<svg')?'Another picture':v,whyNot(it,v))))});
+  body.append(more);
+}
 function lesson(){
   if(L.kind==='topic'&&L.hearts<=0){view='fail';return render()}
   if(!L.queue.length){view='done';return finishSession()}
@@ -353,14 +367,13 @@ function lesson(){
   const kind={c:it.a&&it.a.length>1?'Choose '+it.a.length:'Pick one',p:'Picture round',b:'Fill the blank',o:'Put in order',m:'Tap the matching pairs'}[it.type];
   q.append(tx('div','kind',(missedBefore?'Back again · ':'')+kind));
   const tip=()=>{const t=tx('div','tip','Hint: '+TIPS[it.t]);q.append(t);t.scrollIntoView({block:'nearest'})};
-  const done=(ok,detail)=>{
+  const done=(ok,detail,picks)=>{
     check.disabled=true;hint.disabled=true;q.querySelectorAll('button').forEach(b=>b.disabled=true);
     answered(it.id,ok,hinted);beep(ok?SND.ok:SND.no);
     $('.bar i',head).style.width=L.done/L.total*100+'%';const hs=$('.stat span',head);if(hs)hs.textContent=L.hearts;
     const sh=el('div','sheet'+(ok?'':' no'));
     sh.append(tx('h3','',ok?shuffle(['Nailed it!','Ice cold!','Nice!','Snow problem!','Great job!'])[0]:'Not quite'));
-    if(!ok&&detail)sh.append(tx('p','','Answer: '+detail));
-    if(it.why)sh.append(tx('p','',it.why));
+    const body=el('div','why');sh.append(body);explain(body,it,ok,detail,picks||[]);
     const go=btn('big'+(ok?'':' rose'),'Continue',()=>render());sh.append(go);foot.replaceWith(sh);go.focus({preventScroll:true});
   };
 
@@ -374,7 +387,7 @@ function lesson(){
         opts.forEach(o=>o.classList.toggle('sel',sel.has(o)));check.disabled=sel.size!==need};q.append(b);return b});
     hint.onclick=()=>{hinted=true;hint.disabled=true;const wrong=shuffle(opts.filter(o=>!it.a.includes(o._v)))[0];if(wrong){wrong.classList.add('gone');wrong.classList.remove('sel');wrong.disabled=true;sel.delete(wrong);check.disabled=sel.size!==need}tip()};
     check.onclick=()=>{const ok=[...sel].every(b=>it.a.includes(b._v));opts.forEach(o=>{if(it.a.includes(o._v))o.classList.add('good');else if(sel.has(o))o.classList.add('bad');o.classList.remove('sel')});
-      done(ok,it.a[0].startsWith('<svg')?'the one marked in green':it.a.join(' and '))};
+      done(ok,it.a[0].startsWith('<svg')?'the one marked in green':it.a.join(' and '),[...sel].map(b=>b._v).filter(v=>!it.a.includes(v)))};
   }
   if(it.type==='b'){
     q.append(tx('h2','','Tap the missing word'));
@@ -382,7 +395,7 @@ function lesson(){
     const chips=el('div','chips');q.append(chips);let val=null;
     const bs=shuffle(it.a.concat(it.w)).map(v=>{const b=btn('opt',v,()=>{val=v;slot.textContent=v;bs.forEach(o=>o.classList.toggle('sel',o===b));check.disabled=false});chips.append(b);return b});
     hint.onclick=()=>{hinted=true;hint.disabled=true;shuffle(bs.filter(b=>b.textContent!==it.a[0])).slice(0,2).forEach(b=>{b.classList.add('gone');b.disabled=true;if(val===b.textContent){val=null;slot.textContent=' ';check.disabled=true;b.classList.remove('sel')}});tip()};
-    check.onclick=()=>done(val===it.a[0],it.a[0]);
+    check.onclick=()=>done(val===it.a[0],it.a[0],val===it.a[0]?[]:[val]);
   }
   if(it.type==='o'){
     q.append(tx('h2','',it.s),tx('div','kind','Tap the steps from first to last'));

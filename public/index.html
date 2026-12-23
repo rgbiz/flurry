@@ -116,6 +116,10 @@ h2{font-size:21px;font-weight:900;line-height:1.25;text-wrap:balance}
 .hint:disabled{opacity:.3}
 .tip{margin-top:14px;border:2px dashed var(--gold);color:var(--gold);border-radius:14px;padding:10px 12px;font-size:14px}
 .sheet{background:var(--card);padding:16px 16px 14px;border-radius:22px 22px 0 0;animation:up .25s ease-out}
+.sheet{max-height:70%;display:flex;flex-direction:column;min-height:0;flex:none}.sheet .why{overflow-y:auto;min-height:0;margin-bottom:12px}.sheet .why p{margin-bottom:8px}.sheet>.big,.sheet>h3{flex:none}
+.why .card{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px;overflow-wrap:anywhere}.why .card p{margin:4px 0 0;font-size:14px}
+.why .card.bad{border-color:var(--rose);background:#3d1b2a}.why .card.bad b{color:var(--rose)}.why .card.good{border-color:var(--mint);background:#10392f}.why .card.good b{color:var(--mint)}
+.why .more{display:block;width:100%;color:var(--ice);font-size:14px;padding:6px}
 .sheet h3{font-size:22px;font-weight:900;margin-bottom:6px;color:var(--mint)}
 .sheet.no h3{color:var(--rose)}
 .sheet p{font-size:15px;line-height:1.4;margin-bottom:12px;overflow-wrap:anywhere}
@@ -167,6 +171,7 @@ input{display:block;width:100%;margin:12px 0;padding:14px;border-radius:14px;bor
 <script src="merge.js"></script>
 <script src="friends.js"></script>
 <script src="avatars.js"></script>
+<script src="notes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -80,7 +80,7 @@ window.UNITS = [
   {id:"shr", name:"Data sharing", q:[
    ["How much data is copied to a consumer in a direct share?","A provider shares a 5 TB database in the same region. How much is duplicated?",["None"],["All 5 TB","Only new rows","A compressed copy"],"Sharing is metadata only, so changes appear right away."],
    ["In a normal share, who pays for the compute to query the data?","Your customer runs heavy queries on your shared tables. Whose credits?",["The consumer"],["The provider","Split evenly","Snowflake"],"Provider pays storage, consumer pays compute."],
-   ["What is a reader account for?","Your client has no Snowflake account but needs your shared data. What do you create?",["Reader account"],["Failover group","Database role","External stage"],"A reader account is a managed account for non-Snowflake customers."],
+   ["How do you share data with someone who has no Snowflake account?","Your client has no Snowflake account but needs your shared data. What do you create?",["Reader account"],["Failover group","Database role","External stage"],"A reader account is a managed account for non-Snowflake customers."],
    ["Who pays compute used in a reader account?","A reader account runs queries. Who is billed?",["The provider"],["The reader","Nobody","The cloud vendor"],"The provider created it and pays for it."],
    ["Which TWO are true for a consumer of shared data?","Pick the TWO correct statements about an imported database.",["It is read-only","One database can be created per share"],["It can be cloned","Time Travel works on it"],"No writes, clones or Time Travel on imported data."],
    ["Which kind of view can be added to a share by default?","You want to share a filtered view and hide its definition. Which view type?",["Secure view"],["Standard view","Temporary view","Any view"],"Shares expect secure views, which hide the definition and underlying data."],
@@ -232,7 +232,7 @@ window.UNITS = [
    ["Which clause filters on the result of a window function?","Keep only the latest row per customer without a subquery. Which clause?",["QUALIFY"],["HAVING","WHERE","FILTER"],"QUALIFY is for window functions as HAVING is for aggregates."],
    ["In a clustering key, how should columns be ordered?","Date and ID in a clustering key: what order rule?",["Lowest to highest cardinality"],["Highest to lowest","Alphabetical","By data type"],"Put fewer-distinct-value columns first."],
    ["Which function gives a fast estimate of distinct values?","Exact COUNT(DISTINCT) is too slow and close is fine. Use:",["APPROX_COUNT_DISTINCT"],["COUNT_IF","RANK","LISTAGG"],"It uses an approximation algorithm."],
-   ["What does ROW_NUMBER do differently from RANK on ties?","Two rows tie. Which function still gives different numbers?",["ROW_NUMBER"],["RANK","DENSE_RANK","Neither"],"RANK repeats the number and leaves a gap."]
+   ["Which function never gives two tied rows the same number?","Two rows tie. Which function still gives different numbers?",["ROW_NUMBER"],["RANK","DENSE_RANK","Neither"],"RANK repeats the number and leaves a gap."]
   ]},
   {id:"semi", name:"Semi-structured data", q:[
    ["Which data type holds any JSON value?","Which column type do you load raw JSON into?",["VARIANT"],["STRING only","BINARY","GEOMETRY"],"VARIANT stores semi-structured values."],
@@ -241,7 +241,7 @@ window.UNITS = [
    ["How do you remove the quotes from an extracted string value?","v:name returns \"Ann\" with quotes. Fix?",["Cast it: v:name::string"],["TRIM the table","Use FLATTEN","Re-load as CSV"],"Casting returns a plain value."],
    ["Which TWO file formats are semi-structured?","Pick TWO semi-structured formats.",["Avro","Parquet"],["JPEG","PDF"],"JSON, Avro, ORC, Parquet and XML."],
    ["Which option removes the outer brackets of a JSON array while loading?","A file is one big array and should become many rows. Which format option?",["STRIP_OUTER_ARRAY"],["SKIP_HEADER","TRIM_SPACE","PURGE"],"Each element loads as its own row."],
-   ["Are JSON key names case-sensitive in path access?","v:City and v:city: same thing?",["No, keys are case-sensitive"],["Yes, always the same","Only in FLATTEN","Only for numbers"],"The column name is not, the keys are."]
+   ["Does v:City read the same key as v:city?","v:City and v:city: same thing?",["No, keys are case-sensitive"],["Yes, always the same","Only in FLATTEN","Only for numbers"],"The column name is not, the keys are."]
   ]}
  ]},
  {name:"Ecosystem", color:"coral", topics:[
