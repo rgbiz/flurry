@@ -6,17 +6,51 @@ A snowy, game-style study app for the SnowPro Core (COF-C03) exam. A few friends
 
 > **This is just for fun.** It was built quickly by a few people studying for the exam and should be treated that way. It is not official exam prep, the questions are not all verified, and the readiness score is a rough guess. Check anything important against Snowflake's own documentation and study guide.
 
-## What's in it
-- A mountain of 30 units, about an hour each: six lessons with their own style (warm-up, new stuff, match-up, picture round, fill and order, boss round). Finish early and keep climbing
-- The summit needs all 30 units and 80% readiness, with check-ins at units 10 and 20 and endless weak-spot packs at the top
-- 503 original items, weighted like the exam outline: multiple choice, matching, fill in the blank, ordering and picture questions, with hints
-- Daily goal of 60 questions (about an hour), streaks, XP, and 3 lives in the boss round
-- Missed questions come back after 1, 3 and 7 days
-- After each answer: why the right one is right, and why each wrong option is wrong
-- Extra practice beside each finished unit, with up to 3 stars
-- A Review tab for your daily mix or drilling one topic
-- A readiness meter with an 80% goal that blends your answers with practice test scores you type in
-- A weekly league with cheers, badges and a winter-gear avatar for each player
+## How it works
+
+```mermaid
+flowchart LR
+  A[Unit: 6 stops, about an hour] --> B[Chest, +50 XP] --> C[Next unit]
+  C --> D{All 30 done and 80% ready?}
+  D -- yes --> E[Summit: book the exam]
+  D -- not yet --> F[Summit packs on your weak spots]
+  F --> D
+```
+
+**The mountain.** 30 units, each with a snowy name and six stops of 10 questions. You go in order. A half-finished unit waits for you, and you can run ahead as far as you like.
+
+| Stop | What you get |
+|---|---|
+| 1. Warm-up | Questions you missed |
+| 2. New stuff | Questions you haven't seen, spread across topics |
+| 3. Match-up | Tap-the-pairs sets, plus a mix |
+| 4. Picture round | Spot it in a diagram, plus a mix |
+| 5. Fill and order | Fill the gap and order the steps, plus a mix |
+| 6. Boss round | A mix with 3 lives. Lose them all and you retry |
+
+**Memory.** A question you miss comes back after 1 day, then 3, then 7. Get it right each time and it counts as strong. After each answer you see why the right one is right and why each wrong one is wrong.
+
+**Readiness.** A rough score out of 100 with a goal of 80, pinned under your daily goal. It shows after 80 different questions, or as soon as you type a practice test score. With both, it is about 60% practice tests (newest counts most) and 40% your answers here, weighted by exam area.
+
+**Check-ins and summit.** At units 10 and 20 you see where you're heading and what to work on. The summit needs all 30 units **and** 80% readiness.
+
+**Daily goal and rewards.**
+- 60 questions a day (about an hour) keeps your streak. 25 December and 1 January are days off.
+- XP for right answers. A chest after each unit.
+- The friend beside a finished unit offers extra practice: 9 of 10 earns a star, one a day, up to three.
+- A weekly league with cheers. Badges after each week: weekly top XP, perfect week, extra ace, readiness up.
+
+**Also.** The Review tab has a daily mix and single-topic drills. There are 503 original questions, weighted like the exam outline. Progress is saved on your device, and online once you sign in.
+
+**Where things live.**
+
+| File | What's in it |
+|---|---|
+| `public/app.js` | The game: units, lessons, readiness, league |
+| `public/questions.js`, `extras.js`, `more.js` | Questions |
+| `public/notes.js` | Why each wrong answer is wrong |
+| `public/merge.js` | Combines progress from different devices |
+| `api/` | GitHub sign-in and online saving |
 
 ## Run your own
 1. Fork this repo and import it into [Vercel](https://vercel.com).
@@ -35,7 +69,7 @@ The link preview tags in `public/index.html` point at the original site. Change 
 To remove a player, delete their file in the Blob store under `players/`.
 
 ## Changing things
-Pull requests are welcome. Changes need the code owner's approval (see `.github/CODEOWNERS`).
+Pull requests are welcome. Only people with write access can change this repo; anyone else can suggest a change, and the owner decides whether to take it.
 
 Question ids come from each row's position, so add new questions at the end of a topic and never reorder them.
 
