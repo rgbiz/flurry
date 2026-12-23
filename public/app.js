@@ -21,7 +21,7 @@ UNITS.forEach((u,ui)=>u.topics.forEach(t=>{
 
 /* ---------- state ---------- */
 const blank=()=>({v:1,q:{},d:{},l:{},ch:{},u:{},tests:{},cheers:{},seen:{},b:{},rh:{},aces:{},mute:0});
-let INVITE='', fresh=[];
+let INVITE='', AV=null, fresh=[];
 let S=blank(), OTHERS=[], synced='phone', saving=false, dirty=false, timer=0;
 function load(){S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){}}
 function merge(o){ if(!o)return; S=window.mergeState(S,o) }
@@ -31,12 +31,12 @@ async function api(method,body){
   if(!r.ok)throw new Error(r.status); return r.json();
 }
 async function push(){ if(!gh||!ME||saving||!dirty)return; saving=true; dirty=false;
-  try{await api('PUT',{name:ME,state:S,summary:summary()});synced='online'}catch(e){synced='phone';dirty=true}
+  try{const r=await api('PUT',{name:ME,state:S,summary:summary()});synced='online';if(r.av&&!AV){AV=r.av;if(view!=='lesson'&&view!=='done'&&view!=='fail')render()}}catch(e){synced='phone';dirty=true}
   saving=false; if(dirty){clearTimeout(timer);timer=setTimeout(push,6000)} }
 let gh=false;
 async function connect(){
-  try{let d=await api('GET'); gh=d.github; INVITE=d.invite||'';
-    if(gh){ if(!d.login){ME='';view='who'} else if(d.login!==ME){const old=ME;load0(d.login);if(old)merge(JSON.parse(localStorage.getItem('flurry-v1:'+old.toLowerCase())||'null'));d=await api('GET');INVITE=d.invite||'';view='home'} }
+  try{let d=await api('GET'); gh=d.github; INVITE=d.invite||''; AV=d.av||null;
+    if(gh){ if(!d.login){ME='';view='who'} else if(d.login!==ME){const old=ME;load0(d.login);if(old)merge(JSON.parse(localStorage.getItem('flurry-v1:'+old.toLowerCase())||'null'));d=await api('GET');INVITE=d.invite||'';AV=d.av||null;view='home'} }
     OTHERS=d.players.filter(p=>p.name!==ME); if(ME){merge(d.me);synced='online';fresh=fresh.concat(award());save()}
     if(view!=='lesson'&&view!=='done'&&view!=='fail')render();
   }catch(e){synced='phone'; if(view==='who')render()}
@@ -61,7 +61,7 @@ const unitDone=ui=>UNITS[ui].topics.every(t=>(S.l[t.id]||0)>0);
 const right=r=>r.ok!=null?r.ok:(r.b<0?1:0);
 function domainScore(ids){const all=ids.flatMap(i=>BY[i]),seen=all.filter(o=>S.q[o.id]),c=seen.reduce((a,o)=>a+right(S.q[o.id]),0);
   const cov=seen.length/all.length, acc=(c+2)/(seen.length+4); return {n:seen.length,pct:seen.length?c/seen.length:0,est:cov*acc+(1-cov)*.45}}
-// Rob's readiness goal, in tenths of a percent (800 = 80%). The real exam passes at 750 of 1000.
+// Readiness goal, in tenths of a percent (800 = 80%). The real exam passes at 750 of 1000.
 const GOAL=800;
 function readiness(){
   const doms=DOMAINS.map(([name,w,ids])=>Object.assign({name,w},domainScore(ids)));
@@ -127,6 +127,8 @@ function yeti(mood){ const mouth=mood==='sad'?'M48 82q12-9 24 0':mood==='wow'?'M
 // each unit has its own friend (friends.js); mixed reviews keep the yeti
 const pal=(ui,mood)=>window.CREW[ui%window.CREW.length].svg(mood);
 const lpal=mood=>{const ui=L.kind==='unit'?L.ui:L.kind==='topic'?TOPICS.find(t=>t.id===L.id).ui:null;return ui==null?yeti(mood):pal(ui,mood)};
+// before the server has given someone a look, derive a steady one from their name
+function avatarFor(name,av){ if(!av){let n=0;for(const ch of String(name).toLowerCase())n=(n*31+ch.charCodeAt(0))>>>0;av={h:n%8,s:(n>>>4)%8,f:(n>>>8)%5}} return window.avatar(av)}
 const I={
  flame:c=>`<svg viewBox="0 0 24 24"><path d="M13 2c1 5 7 6 7 12a8 8 0 01-16 0c0-4 3-5 3-8 2 1 3 2 3 4 2-2 3-5 3-8z" fill="${c}"/></svg>`,
  gem:`<svg viewBox="0 0 24 24"><path d="M12 2l9 7-9 13L3 9z" fill="#7fd4ff"/><path d="M12 2l4 7-4 13-4-13z" fill="#c4ecff"/></svg>`,
@@ -221,7 +223,8 @@ function render(){
   if(view==='done')return finished();
   if(view==='fail')return failed();
   const t=today(),goal=goalFor(day()),top=el('div','top');
-  top.append(el('div','stat',I.flame(met(day())?'#ff9f45':'#56708c')+`<span>${streak()}</span>`),el('div','stat',I.gem+`<span>${xp()}</span>`),el('div','stat',I.target+`<span>${t.n}/${goal}</span>`));
+  const me=el('button','avatar',avatarFor(ME,AV));me.type='button';me.setAttribute('aria-label','You. Open the league');me.onclick=()=>{view='league';render()};
+  top.append(me,el('div','stat',I.flame(met(day())?'#ff9f45':'#56708c')+`<span>${streak()}</span>`),el('div','stat',I.gem+`<span>${xp()}</span>`),el('div','stat',I.target+`<span>${t.n}/${goal}</span>`));
   const gl=el('div','goal',`<small><span>${t.n>=goal?'Daily goal done. Streak safe!':'Today: answer '+goal+' questions'}</span><span>${Math.max(0,goal-t.n)?Math.max(0,goal-t.n)+' to go':'+extra'}</span></small><div class="bar gold"><i style="width:${Math.min(100,t.n/goal*100)}%"></i></div>`);
   const main=el('main');app.append(top,gl,main);
   const nav=el('nav','tabs');
@@ -313,9 +316,9 @@ function stats(main){
 function league(main){
   const w=el('div','pad');main.append(w);w.append(tx('h2','','This week'),tx('div','kind','Resets Monday'));
   const mine=summary(), wk=weekStart();
-  const rows=[{name:ME,summary:mine},...OTHERS].map(p=>{const m=p.summary||{};return {name:p.name,xp:m.week===wk?m.xp:0,streak:m.day>=day(-1)?m.streak||0:0,units:m.units||0,ready:m.ready}}).sort((a,b)=>b.xp-a.xp);
+  const rows=[{name:ME,summary:mine,av:AV},...OTHERS].map(p=>{const m=p.summary||{};return {name:p.name,av:p.av,xp:m.week===wk?m.xp:0,streak:m.day>=day(-1)?m.streak||0:0,units:m.units||0,ready:m.ready}}).sort((a,b)=>b.xp-a.xp);
   rows.forEach((r,i)=>{const c=el('div','panel rank'+(r.name===ME?' me':''));
-    c.append(tx('b','',['🥇','🥈','🥉'][i]||String(i+1)));const mid=el('div');mid.append(tx('b','',r.name),tx('p','','Streak '+r.streak+' · '+r.units+'/'+UNITS.length+' units'+(r.ready?' · '+Math.round(r.ready/10)+'% ready':'')));c.append(mid,tx('b','xp',r.xp+' XP'));
+    c.append(tx('b','',['🥇','🥈','🥉'][i]||String(i+1)),el('div','avatar big-a',avatarFor(r.name,r.av)));const mid=el('div');mid.append(tx('b','',r.name),tx('p','','Streak '+r.streak+' · '+r.units+'/'+UNITS.length+' units'+(r.ready?' · '+Math.round(r.ready/10)+'% ready':'')));c.append(mid,tx('b','xp',r.xp+' XP'));
     if(r.name!==ME){const sent=S.cheers[r.name]===day();const b=btn('cheer',sent?'Cheered':'Cheer 👏',()=>{S.cheers[r.name]=day();save();beep(SND.ok);confetti();render()});b.disabled=sent;c.append(b)}
     w.append(c)});
   if(!OTHERS.length)w.append(tx('p','kind','No friends here yet. Send them your invite link.'));

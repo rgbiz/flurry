@@ -1,6 +1,7 @@
 // One private blob per player. Only the owner and players who joined by invite can read or write scores.
 import { put, list, get } from '@vercel/blob';
 import '../public/merge.js';
+import '../public/avatars.js';
 import { github, session, allowed, inviteCode, slug, file, MAX_PLAYERS } from './_session.js';
 
 async function read(pathname) {
@@ -17,7 +18,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     const all = (await Promise.all(blobs.map(b => read(b.pathname)))).filter(Boolean);
     const mine = all.find(p => slug(p.name) === slug(login));
-    return res.status(200).json({ github: true, login, invite: inviteCode(), players: all.map(p => ({ name: p.name, summary: p.summary })), me: mine ? mine.state : null });
+    return res.status(200).json({ github: true, login, invite: inviteCode(), players: all.map(p => ({ name: p.name, summary: p.summary, av: p.av })), me: mine ? mine.state : null, av: mine?.av || null });
   }
   if (req.method === 'PUT') {
     const { state, summary } = req.body || {};
@@ -26,9 +27,11 @@ export default async function handler(req, res) {
     const path = file(name);
     if (!blobs.some(b => b.pathname === path) && blobs.length >= MAX_PLAYERS) return res.status(403).json({ error: 'full' });
     const old = blobs.some(b => b.pathname === path) ? await read(path) : null;
-    const data = { name: old?.name || name, state: globalThis.mergeState(state, old?.state), summary };
+    let av = old?.av; // each player gets a look once, different from the others
+    if (!av) av = globalThis.pickAvatar((await Promise.all(blobs.filter(b => b.pathname !== path).map(b => read(b.pathname)))).map(p => p?.av));
+    const data = { name: old?.name || name, state: globalThis.mergeState(state, old?.state), summary, av };
     await put(path, JSON.stringify(data), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, av });
   }
   return res.status(405).end();
 }
