@@ -279,18 +279,18 @@ function home(main){
   for(let n=UNITN-1;n>=0;n--){
     const full=unitFull(n),here=!top&&n===cur,color=UNITS[n%UNITS.length].color;
     const path=el('div','path '+color+(here?'':' short'));main.append(path);
-    const sway=[0,46,66,46,0,-46,-66,-46],sign=n%2?-1:1;
+    const sway=[14,40,60,40,20,44],sign=n%2?-1:1; // always leaning away from the friend's side
     const node=(cls,icon,label,x,fn)=>{const d=el('div','node '+cls);d.style.setProperty('--x',x+'px');const b=el('button','disc',icon);b.setAttribute('aria-label',label);b.onclick=fn;d.append(b,tx('div','name',label));path.append(d);return d};
     if(here){
       path.append(tx('div','kind','Unit '+(n+1)+' · about an hour'));
       const at=STYLES.findIndex((x,i)=>!S.k[n+'.'+i]);
       for(let i=STYLES.length-1;i>=0;i--){
         const ok=!!S.k[n+'.'+i],open=ok||i===at;
-        const d=node(ok?'done':open?'':'locked',ok?I.check:open?I.star:I.lock,STYLES[i][1]+' · '+STYLES[i][2],sway[i%8]*sign,
+        const d=node(ok?'done':open?'':'locked',ok?I.check:open?I.star:I.lock,STYLES[i][1]+' · '+STYLES[i][2],sway[i]*sign,
           ()=>open?startLesson(n,i):modal(STYLES[i][1],'Finish the lesson before it to open this one.',[['big ice','Got it']]));
-        if(i===at){d.append(tx('div','start','START'));current=d}
+        if(i===at){d.classList.add('now');d.append(tx('div','start','START'));current=d}
       }
-    }else node(full?'done':'locked',full?I.check:I.lock,'Unit '+(n+1),sway[n%8],
+    }else node(full?'done':'locked',full?I.check:I.lock,'Unit '+(n+1),sway[n%6]*sign,
       ()=>full?extraPanel(n):modal('Unit '+(n+1),'Finish the units below it first. Ahead of schedule is fine: play as many as you like.',[['big ice','Got it']]));
     if(here||full){
       const side=el('button','side '+(n%2?'r':'l')+(full?'':' dim'),pal(n,full?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<extraRec(n).stars?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
