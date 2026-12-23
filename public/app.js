@@ -60,6 +60,8 @@ const weekStart=()=>{const d=new Date();return day(-((d.getDay()+6)%7))};
 const weekXp=()=>Object.keys(S.d).filter(k=>k>=weekStart()).reduce((a,k)=>a+S.d[k].x,0);
 /* the mountain: 30 units of six lessons, about an hour each */
 const UNITN=30, STYLES=[['warm','Warm-up','what you missed'],['new','New stuff','first looks'],['match','Match-up','tap the pairs'],['pic','Picture round','spot it in a diagram'],['fill','Fill and order','gaps and steps'],['boss','Boss round','mixed, 3 lives']];
+// just for fun
+const NAMES=['Base Camp','Snowball Start','Penguin Pass','Frosty Footing','Icicle Alley','Marmot Meadow','Powder Run','Yeti Tracks','Slush Rush','Lookout Ledge','Cocoa Corner','Glacier Gulch','Snowshoe Shuffle','Fox Trot Flats','Halfway Hut','Blizzard Bend','Mitten Ridge','Polar Plunge','Sled Dog Dash','Eagle Eye Point','Crevasse Hop','Aurora Arch','Toasty Toes Trail','Avalanche Avenue','Husky Heights','Narwhal Narrows','Whiteout Wall','Snow Leopard Spur','The Final Face','Summit Push'];
 const unitFull=n=>STYLES.every((x,i)=>S.k[n+'.'+i]);
 const doneUnits=()=>{let n=0;while(n<UNITN&&unitFull(n))n++;return n};
 const right=r=>r.ok!=null?r.ok:(r.b<0?1:0);
@@ -297,8 +299,8 @@ function home(main){
     const full=unitFull(n),here=!top&&n===done,open=full||here,color=UNITS[n%UNITS.length].color;
     const head=el('div','unit '+color,I.cap+'<small></small><b></b>');
     const stops=STYLES.filter((x,i)=>S.k[n+'.'+i]).length;
-    $('small',head).textContent='UNIT '+(n+1)+' OF '+UNITN;
-    $('b',head).textContent=full?'Done':stops+' of '+STYLES.length+' stops';
+    $('small',head).textContent='UNIT '+(n+1)+' OF '+UNITN+' · '+(full?'DONE':stops+' OF '+STYLES.length+' STOPS');
+    $('b',head).textContent=NAMES[n];
     main.append(head);
     const path=el('div','path '+color);main.append(path);
     const sway=[0,46,66,46,0,-46],sign=n%2?-1:1;
