@@ -242,10 +242,21 @@ function review(main){
   const b=el('div','panel');b.append(tx('b','','Unit reviews'));b.append(tx('p','','Open once you pass every lesson in a unit. Replay as often as you like.'));
   UNITS.forEach((u,ui)=>{const x=btn('opt',(unitDone(ui)?'':'🔒 ')+u.name+'  '+'★'.repeat(unitRec(ui).stars),()=>unitPanel(ui));b.append(x)});w.append(b);
 }
+// one score, a 0 to 1000 track with the likely range and the pass line, and the gap
+function meter(r){
+  const PASS=750, gap=PASS-r.mid, pct=v=>v/10+'%', chip={'Likely':'good','Close':'near','Not yet':'far'}[r.chance];
+  const m=el('div','meter');
+  m.setAttribute('aria-label','Estimated '+r.mid+' out of 1000, likely '+r.lo+' to '+r.hi+', passing is '+PASS+'. '+r.chance+'.');
+  m.innerHTML=`<div class="score"><b>${r.mid}</b><span>/ 1000</span><em class="${chip}">${r.chance}</em></div>
+<div class="track"><i class="zone" style="left:${pct(PASS)}"></i><i class="range" style="left:${pct(r.lo)};width:${pct(r.hi-r.lo)}"></i><i class="line" style="left:${pct(PASS)}"><span>Pass ${PASS}</span></i><i class="dot" style="left:${pct(r.mid)}"></i></div>
+<div class="likely">likely ${r.lo} to ${r.hi}</div>
+<div class="gap"><b>${gap>0?gap+' points to pass':gap<0?-gap+' points above pass':'Right at the pass line'}</b><span>Rough estimate</span></div>`;
+  return m;
+}
 function stats(main){
   const w=el('div','pad');main.append(w);
-  const r=readiness(), p=el('div','panel');p.append(tx('small','','READINESS ESTIMATE'));
-  if(r.ready){p.append(tx('h2','',r.lo+' to '+r.hi),tx('p','','Passing is 750 of 1000. Pass chance: '+r.chance+'. A rough guess from your answers'+(Object.keys(S.tests).length?' and practice tests':'')+', not a real prediction.'))}
+  const r=readiness(), p=el('div','panel');p.append(tx('small','ready-h','EXAM READINESS'));
+  if(r.ready)p.append(meter(r));
   else p.append(tx('h2','','Not enough yet'),tx('p','','Answer '+(80-r.n)+' more different questions, or log a practice test.'));
   r.doms.forEach(d=>{const row=el('div','row');row.append(tx('span','',d.name+' ('+d.w+'%)'),tx('span','',d.n?Math.round(d.pct*100)+'% right':'not started'));p.append(row,el('div','bar',`<i style="width:${d.pct*100}%"></i>`))});
   const inp=el('input');inp.id='test';inp.type='number';inp.min=0;inp.max=100;inp.inputMode='numeric';inp.placeholder='Practice test score %';inp.setAttribute('aria-label','Practice test score in percent');
@@ -259,7 +270,7 @@ function stats(main){
     w.append(row,el('div','bar'+(miss?'':' gold'),`<i style="width:${seen.length/ids.length*100}%"></i>`))});
 }
 function league(main){
-  const w=el('div','pad');main.append(w);w.append(tx('h2','','This week'),tx('div','kind','Resets Monday · nobody drops out'));
+  const w=el('div','pad');main.append(w);w.append(tx('h2','','This week'),tx('div','kind','Resets Monday'));
   const mine=summary(), wk=weekStart();
   const rows=[{name:ME,summary:mine},...OTHERS].map(p=>{const m=p.summary||{};return {name:p.name,xp:m.week===wk?m.xp:0,streak:m.day>=day(-1)?m.streak||0:0,units:m.units||0,ready:m.ready}}).sort((a,b)=>b.xp-a.xp);
   rows.forEach((r,i)=>{const c=el('div','panel rank'+(r.name===ME?' me':''));

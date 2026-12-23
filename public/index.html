@@ -139,6 +139,15 @@ h2{font-size:21px;font-weight:900;line-height:1.25;text-wrap:balance}
 .modal>div{width:100%;max-width:480px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));text-align:center;animation:up .22s ease-out}
 .modal h3{font-size:22px;margin-bottom:6px}.modal p{color:var(--mute);margin-bottom:16px;line-height:1.4}
 input{display:block;width:100%;margin:12px 0;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.ready-h{color:var(--mute);font-size:12px;letter-spacing:.08em}
+.meter{margin:4px 0 16px}.score{display:flex;align-items:baseline;gap:6px}.score b{font-size:52px;font-weight:900;line-height:1.1}.score span{color:var(--mute);font-size:17px}
+.score em{margin-left:auto;align-self:center;font-style:normal;font-weight:900;font-size:15px;border-radius:999px;padding:6px 16px;background:var(--rose);color:#350912}.score em.near{background:var(--gold);color:#332300}.score em.good{background:var(--mint);color:#06231b}
+.track{position:relative;height:14px;border-radius:7px;background:var(--lock);margin:34px 0 14px}.track i{position:absolute;top:0;height:100%}
+.track .zone{right:0;background:#1f6b57;border-radius:0 7px 7px 0}.track .range{background:var(--ice);opacity:.45;border-radius:7px}
+.track .line{width:4px;margin-left:-2px;top:-8px;height:30px;background:var(--mint);border-radius:2px}.track .line span{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--mint);font-size:13px;font-style:normal;font-weight:900}
+.track .dot{width:24px;height:24px;top:-5px;margin-left:-12px;border-radius:50%;background:var(--ice);border:3px solid var(--ink)}
+.likely{color:var(--ice);font-size:13px;text-align:center}
+.gap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:2px solid var(--line);margin-top:14px;padding-top:12px}.gap span{color:var(--mute);font-size:13px;white-space:nowrap}
 .rank{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center}.rank p{margin:2px 0 0}.rank.me{border-color:var(--ice);background:#173a55}.rank .xp{color:var(--gold)}
 .cheer{grid-column:2 / -1;justify-self:start;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:8px 14px}.cheer:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
