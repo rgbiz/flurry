@@ -1,8 +1,8 @@
-# Flurry
+# Flurry Dojo
 
 A snowy, game-style study app for the SnowPro Core (COF-C03) exam. A few friends study, keep streaks and cheer each other on.
 
-**Play:** https://flurry-snowpro.vercel.app (the live league is invite-only)
+**Play:** https://flurrydojo.vercel.app (the live league is invite-only)
 
 > **This is just for fun.** It was built quickly by a few people studying for the exam and should be treated that way. It is not official exam prep, the questions are not all verified, and the readiness score is a rough guess. Check anything important against Snowflake's own documentation and study guide.
 

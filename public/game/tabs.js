@@ -270,7 +270,7 @@ function league(main) {
     btn('big ice', 'Invite a friend', async () => {
       const url = location.origin + '/' + (INVITE ? '?invite=' + INVITE : '');
       try {
-        if (navigator.share) await navigator.share({ title: 'Flurry: ' + EXAM.name + ' quest', url });
+        if (navigator.share) await navigator.share({ title: 'Flurry Dojo: ' + EXAM.name + ' quest', url });
         else {
           await navigator.clipboard.writeText(url);
           modal('Link copied', 'Text it to your friend.', [['big', 'OK']]);

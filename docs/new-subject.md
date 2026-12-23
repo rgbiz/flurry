@@ -24,7 +24,7 @@ The game does not care what you study: another certification, a driving theory t
    ```
 
 4. **List your files** in `public/index.html`, where the old area files are listed. Delete `diagrams.js` and its line if you have no picture questions.
-5. **Name it:** change the title and link preview tags in `public/index.html` (including the site address) and the name in `public/manifest.webmanifest`.
+5. **Name it:** change the title and link preview tags in `public/index.html` (including the site address) and the name in `public/manifest.webmanifest`. Delete `vercel.json`: it only forwards the original site's old address.
 6. **Check:** run `node scripts/check.mjs`.
 7. **Put it online** with the steps under "Run your own" in the [README](../README.md).
 

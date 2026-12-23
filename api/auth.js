@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   }
   if (req.query.step === 'logout') return go(res, home, set('flurry', '', 0));
   if (!req.query.code || req.query.state !== cookies(req).flurry_state)
-    return res.status(400).send('Sign-in expired. Open Flurry and try again.');
+    return res.status(400).send('Sign-in expired. Open Flurry Dojo and try again.');
   const t = await (
     await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
@@ -58,7 +58,7 @@ export default async function handler(req, res) {
     if (cookies(req).flurry_invite !== inviteCode())
       return res
         .status(403)
-        .send('You need an invite link to join. Ask whoever plays Flurry to send you theirs.');
+        .send('You need an invite link to join. Ask whoever plays Flurry Dojo to send you theirs.');
     if (blobs.length >= MAX_PLAYERS) return res.status(403).send('This league is full.');
     await put(file(u.login), JSON.stringify({ name: u.login, state: null, summary: null }), {
       access: 'private',
