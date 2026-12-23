@@ -43,7 +43,7 @@ async function connect(){
 }
 function load0(name){ME=name;try{localStorage.setItem('flurry-me',name)}catch(e){}load()}
 function choose(name){ME=name;try{localStorage.setItem('flurry-me',name)}catch(e){}load();view='home';render();connect()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push();else connect()});
+document.addEventListener('visibilitychange',()=>{if(bg){if(document.visibilityState==='hidden')bg.pause();else{const p=bg.play();if(p)p.catch(()=>{})}}if(document.visibilityState==='hidden')push();else connect()});
 
 /* ---------- dates, goal, streak ---------- */
 const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -168,6 +168,35 @@ function clip(notes){
 function beep(notes){ if(S.mute)return; try{const k=notes.join(),p=new Audio(clips[k]||(clips[k]=clip(notes))).play();if(p)p.catch(()=>{});return p}catch(e){} }
 const SND={ok:[[660,0],[990,.1]],no:[[220,0],[165,.14]],win:[[523,0],[659,.12],[784,.24],[1047,.36]]};
 
+/* ---------- background sound ---------- */
+// One quiet loop at a time, chosen per device. '' means off.
+const TRACKS={snowfall:['Snowfall','wind, warm chords, ice chimes'],wind:['Mountain wind','mostly wind'],cabin:['Cozy cabin','slow warm chords'],fire:['Fireplace','soft crackling']};
+const DEFAULT_TRACK='';
+let track=DEFAULT_TRACK,bg=null;
+try{const t=localStorage.getItem('flurry-music');if(t!=null)track=t}catch(e){}
+function stopMusic(){if(bg){bg.pause();bg=null}}
+function startMusic(){
+  if(!TRACKS[track]||bg)return;
+  const a=bg=new Audio('music/'+track+'.wav');a.loop=true;a.volume=.5;
+  const p=a.play();if(p)p.catch(()=>{if(bg===a){bg=null;paintMusic()}}); // browsers wait for a first tap
+}
+function setTrack(t){stopMusic();track=t;try{localStorage.setItem('flurry-music',t)}catch(e){}startMusic()}
+function musicButton(){
+  const what=bg?'Turn the background sound off':'Choose a background sound';
+  const b=el('button','music','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="'+(bg?'M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11':'M16 9.500l5 5M21 9.500l-5 5')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>');
+  b.type='button';b.title=what;b.setAttribute('aria-label',what);if(bg)b.classList.add('on');
+  b.onclick=()=>{if(bg){setTrack('');paintMusic()}else musicSheet()};return b;
+}
+function paintMusic(){document.querySelectorAll('button.music').forEach(b=>b.replaceWith(musicButton()))}
+function musicSheet(){
+  const {m,c}=sheetModal();
+  const draw=()=>{c.innerHTML='';c.append(tx('h3','','Background sound'));
+    Object.entries(TRACKS).concat([['',['Off']]]).forEach(([k,[name,what]])=>c.append(btn('opt'+(track===k?' sel':''),what?name+' · '+what:name,()=>{setTrack(k);paintMusic();draw()})));
+    c.append(btn('opt','Answer sounds: '+(S.mute?'off':'on'),()=>{S.mute=S.mute?0:1;save();beep(SND.ok);draw()}),btn('big ice','Done',()=>m.remove()))};
+  draw();
+}
+document.addEventListener('click',()=>{if(!bg&&TRACKS[track]){startMusic();paintMusic()}});
+
 /* ---------- snow and confetti ---------- */
 const cv=$('#snow'),g=cv.getContext('2d');let flakes=[],bits=[];
 function size(){cv.width=innerWidth;cv.height=innerHeight;flakes=Array.from({length:34},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.6,v:.25+Math.random()*.6,p:Math.random()*6}))}
@@ -268,6 +297,7 @@ function render(){
   // hover or tap to see what each number is
   const stat=(icon,val,name,what)=>{const b=el('button','stat',icon+`<span>${val}</span>`);b.type='button';b.title=name+': '+what;b.setAttribute('aria-label',name+' '+val+'. '+what);b.onclick=()=>modal(name,what,[['big ice','Got it']]);return b};
   top.append(me,stat(I.flame(met(day())?'#ff9f45':'#56708c'),streak(),'Day streak','Days in a row you hit your daily goal.'),stat(I.gem,xp(),'XP','Points for right answers. The league ranks them each week.'),stat(I.target,t.n+'/'+goal,"Today's goal",'Questions answered today, out of the '+goal+' to hit.'));
+  top.append(musicButton());
   const gl=el('div','goal',`<small><span>${t.n>=goal?'Daily goal done. Streak safe!':'Today: answer '+goal+' questions'}</span><span>${Math.max(0,goal-t.n)?Math.max(0,goal-t.n)+' to go':'+extra'}</span></small><div class="bar gold"><i style="width:${Math.min(100,t.n/goal*100)}%"></i></div>`);
   const main=el('main');app.append(top,gl);
   if(view==='home')app.append(readyLine());
@@ -441,7 +471,7 @@ function lesson(){
   const it=ITEM[L.queue[0]],missedBefore=S.q[it.id]&&S.q[it.id].b>=0;
   let hinted=false;
   const head=el('div','lhead');
-  head.append(btn('x','×',()=>modal('Quit this lesson?','Questions you answered still count toward today.',[['big ice','Keep going'],['link','Quit',()=>{view='home';render()}]])),el('div','bar',`<i style="width:${L.done/L.total*100}%"></i>`),el('div','stat',L.lives?I.heart+`<span>${L.hearts}</span>`:I.redo));
+  head.append(btn('x','×',()=>modal('Quit this lesson?','Questions you answered still count toward today.',[['big ice','Keep going'],['link','Quit',()=>{view='home';render()}]])),el('div','bar',`<i style="width:${L.done/L.total*100}%"></i>`),el('div','stat',L.lives?I.heart+`<span>${L.hearts}</span>`:I.redo),musicButton());
   $('.x',head).setAttribute('aria-label','Quit lesson');
   const main=el('main'),q=el('div','q');main.append(q);
   const foot=el('div','foot');

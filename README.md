@@ -40,6 +40,8 @@ flowchart LR
 - The friend beside a finished unit offers extra practice: 9 of 10 earns a star, one a day, up to three.
 - A weekly league with cheers. Badges after each week: weekly top XP, perfect week, extra ace, readiness up.
 
+**Background sound.** The speaker button up top offers four quiet, original loops (Snowfall, Mountain wind, Cozy cabin, Fireplace) or off.
+
 **Also.** The Review tab has a daily mix and single-topic drills. There are 503 original questions, weighted like the exam outline. Progress is saved on your device, and online once you sign in.
 
 **Where things live.**
