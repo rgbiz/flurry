@@ -21,6 +21,7 @@ UNITS.forEach((u,ui)=>u.topics.forEach(t=>{
 
 /* ---------- state ---------- */
 const blank=()=>({v:1,q:{},d:{},l:{},ch:{},u:{},tests:{},cheers:{},seen:{},mute:0});
+let INVITE='';
 let S=blank(), OTHERS=[], synced='phone', saving=false, dirty=false, timer=0;
 function load(){S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){}}
 function merge(o){ if(!o)return; S=window.mergeState(S,o) }
@@ -34,8 +35,8 @@ async function push(){ if(!gh||!ME||saving||!dirty)return; saving=true; dirty=fa
   saving=false; if(dirty){clearTimeout(timer);timer=setTimeout(push,6000)} }
 let gh=false;
 async function connect(){
-  try{let d=await api('GET'); gh=d.github;
-    if(gh){ if(!d.login){ME='';view='who'} else if(d.login!==ME){const old=ME;load0(d.login);if(old)merge(JSON.parse(localStorage.getItem('flurry-v1:'+old.toLowerCase())||'null'));d=await api('GET');view='home'} }
+  try{let d=await api('GET'); gh=d.github; INVITE=d.invite||'';
+    if(gh){ if(!d.login){ME='';view='who'} else if(d.login!==ME){const old=ME;load0(d.login);if(old)merge(JSON.parse(localStorage.getItem('flurry-v1:'+old.toLowerCase())||'null'));d=await api('GET');INVITE=d.invite||'';view='home'} }
     OTHERS=d.players.filter(p=>p.name!==ME); if(ME){merge(d.me);synced='online';save()}
     if(view!=='lesson'&&view!=='done'&&view!=='fail')render();
   }catch(e){synced='phone'; if(view==='who')render()}
@@ -280,13 +281,13 @@ function league(main){
     c.append(tx('b','',['🥇','🥈','🥉'][i]||String(i+1)));const mid=el('div');mid.append(tx('b','',r.name),tx('p','','Streak '+r.streak+' · '+r.units+'/'+UNITS.length+' units'+(r.ready?' · '+Math.round(r.ready/10)+'% ready':'')));c.append(mid,tx('b','xp',r.xp+' XP'));
     if(r.name!==ME){const sent=S.cheers[r.name]===day();const b=btn('cheer',sent?'Cheered':'Cheer 👏',()=>{S.cheers[r.name]=day();save();beep(SND.ok);confetti();render()});b.disabled=sent;c.append(b)}
     w.append(c)});
-  if(!OTHERS.length)w.append(tx('p','kind','No friends here yet. Send them the link once they are on the player list.'));
-  w.append(btn('big ice','Invite a friend',async()=>{const url=location.origin+'/';try{if(navigator.share)await navigator.share({title:'Flurry: SnowPro quest',url});else{await navigator.clipboard.writeText(url);modal('Link copied','Text it to your friend.',[['big','OK']])}}catch(e){}}));
+  if(!OTHERS.length)w.append(tx('p','kind','No friends here yet. Send them your invite link.'));
+  w.append(btn('big ice','Invite a friend',async()=>{const url=location.origin+'/'+(INVITE?'?invite='+INVITE:'');try{if(navigator.share)await navigator.share({title:'Flurry: SnowPro quest',url});else{await navigator.clipboard.writeText(url);modal('Link copied','Text it to your friend.',[['big','OK']])}}catch(e){}}));
 }
 function who(){
   app.innerHTML='';const main=el('main'),c=el('div','center');main.append(c);app.append(main);
   c.append(el('div','m',yeti('happy')),tx('h1','','Who is playing?'));
-  if(gh){c.append(tx('p','','Your scores are tied to your GitHub account.'),btn('big ice','Sign in with GitHub',()=>{location.href='/api/auth?step=login'}));return}
+  if(gh){c.append(tx('p','','Your scores are tied to your GitHub account.'),btn('big ice','Sign in with GitHub',()=>{const inv=new URLSearchParams(location.search).get('invite');location.href='/api/auth?step=login'+(inv?'&invite='+encodeURIComponent(inv):'')}));return}
   c.append(tx('p','','Online sign-in is not set up yet. Play on this phone for now.'));
   const inp=el('input');inp.id='newname';inp.maxLength=16;inp.placeholder='New player: your first name';inp.setAttribute('aria-label','Your first name');
   c.append(inp,btn('big','Join',()=>{const n=inp.value.trim().replace(/[^\p{L}\p{N} _-]/gu,'');if(!n)return inp.focus();choose(n)}));
