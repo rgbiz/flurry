@@ -9,7 +9,9 @@ function mergeState(a,b){
   for(const k in o.u||{}){const x=s.u[k]||{runs:{},stars:0,starDay:''},y=o.u[k],runs={...x.runs};for(const d in y.runs)runs[d]=Math.max(runs[d]||0,y.runs[d]);
     s.u[k]={runs,stars:Math.max(x.stars,y.stars),starDay:x.starDay>y.starDay?x.starDay:y.starDay}}
   for(const k in o.tests||{}) s.tests[k]=o.tests[k];
-  for(const f of ['b','rh','aces']) s[f]=s[f]||{};
+  for(const f of ['b','rh','aces','k','ck','xs']) s[f]=s[f]||{};
+  for(const f of ['k','ck']) for(const k in o[f]||{}) if(!s[f][k]) s[f][k]=o[f][k];
+  for(const k in o.xs||{}){const x=s.xs[k]||{stars:0,starDay:''},y=o.xs[k];s.xs[k]={stars:Math.max(x.stars,y.stars),starDay:x.starDay>y.starDay?x.starDay:y.starDay}}
   for(const k in o.b||{}) s.b[k]=[...new Set([...(s.b[k]||[]),...o.b[k]])];
   for(const k in o.rh||{}) if(s.rh[k]==null) s.rh[k]=o.rh[k];
   Object.assign(s.aces,o.aces||{});

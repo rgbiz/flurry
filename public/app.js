@@ -20,7 +20,7 @@ UNITS.forEach((u,ui)=>u.topics.forEach(t=>{
 }));
 
 /* ---------- state ---------- */
-const blank=()=>({v:1,q:{},d:{},l:{},ch:{},u:{},tests:{},cheers:{},seen:{},b:{},rh:{},aces:{},mute:0});
+const blank=()=>({v:1,q:{},d:{},l:{},ch:{},u:{},k:{},ck:{},xs:{},tests:{},cheers:{},seen:{},b:{},rh:{},aces:{},mute:0});
 let INVITE='', AV=null, fresh=[];
 let S=blank(), OTHERS=[], synced='phone', saving=false, dirty=false, timer=0;
 function load(){S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){}}
@@ -58,7 +58,10 @@ const due=()=>Object.keys(S.q).filter(k=>ITEM[k]&&S.q[k].b>=0&&S.q[k].due<=day()
 /* ---------- readiness and league numbers ---------- */
 const weekStart=()=>{const d=new Date();return day(-((d.getDay()+6)%7))};
 const weekXp=()=>Object.keys(S.d).filter(k=>k>=weekStart()).reduce((a,k)=>a+S.d[k].x,0);
-const unitDone=ui=>UNITS[ui].topics.every(t=>(S.l[t.id]||0)>0);
+/* the mountain: 30 units of six lessons, about an hour each */
+const UNITN=30, STYLES=[['warm','Warm-up','what you missed'],['new','New stuff','first looks'],['match','Match-up','tap the pairs'],['pic','Picture round','spot it in a diagram'],['fill','Fill and order','gaps and steps'],['boss','Boss round','mixed, 3 lives']];
+const unitFull=n=>STYLES.every((x,i)=>S.k[n+'.'+i]);
+const doneUnits=()=>{let n=0;while(n<UNITN&&unitFull(n))n++;return n};
 const right=r=>r.ok!=null?r.ok:(r.b<0?1:0);
 function domainScore(ids){const all=ids.flatMap(i=>BY[i]),seen=all.filter(o=>S.q[o.id]),c=seen.reduce((a,o)=>a+right(S.q[o.id]),0);
   const cov=seen.length/all.length, acc=(c+2)/(seen.length+4); return {n:seen.length,pct:seen.length?c/seen.length:0,est:cov*acc+(1-cov)*.45}}
@@ -80,7 +83,7 @@ const weekDays=w=>[0,1,2,3,4,5,6].map(i=>addDays(w,i));
 const weekTotal=w=>weekDays(w).reduce((a,k)=>a+(S.d[k]?S.d[k].x:0),0);
 const BADGES={win:['Week winner','Most XP','#d9902b','<path d="M-18 12L-22-12l12 9L0-18l10 15 12-9-4 24z"/>'],
   week:['Full week','Goal every day','#e8637f','<path d="M3-20c2 9 13 10 13 21a16 16 0 01-32 0c0-8 6-9 6-15 4 2 6 4 6 8 4-4 6-8 7-14z"/>'],
-  star:['Unit star','Ace a review','#7d6bf0','<path d="M0-20l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/>'],
+  star:['Unit star','Ace an extra','#7d6bf0','<path d="M0-20l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/>'],
   up:['Climber','Score went up','#179f9a','<path d="M0-20L18 0H8v18H-8V0h-10z"/>']};
 // Badges are handed out once, the first time the app is open after a week ends.
 function award(){
@@ -106,7 +109,7 @@ function wonPopup(ids){
   c.append(tx('p','','Last week'),tx('h3','',ids.length===1?'You won a badge!':'You won '+ids.length+' badges!'),row,btn('big','Nice',()=>m.remove()));
   m.append(c);document.body.append(m);beep(SND.win);confetti();
 }
-function summary(){const r=readiness();return {prev:{week:addDays(mondayOf(day()),-7),xp:weekTotal(addDays(mondayOf(day()),-7))},week:weekStart(),xp:weekXp(),streak:streak(),units:UNITS.filter((u,i)=>unitDone(i)).length,ready:r.ready?r.mid:null,cheers:S.cheers,day:day()}}
+function summary(){const r=readiness();return {prev:{week:addDays(mondayOf(day()),-7),xp:weekTotal(addDays(mondayOf(day()),-7))},week:weekStart(),xp:weekXp(),streak:streak(),units:doneUnits(),ready:r.ready?r.mid:null,cheers:S.cheers,day:day()}}
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -127,7 +130,7 @@ function yeti(mood){ const mouth=mood==='sad'?'M48 82q12-9 24 0':mood==='wow'?'M
  <ellipse cx="38" cy="120" rx="14" ry="7" fill="#9fdcff"/><ellipse cx="82" cy="120" rx="14" ry="7" fill="#9fdcff"/></svg>` }
 // each unit has its own friend (friends.js); mixed reviews keep the yeti
 const pal=(ui,mood)=>window.CREW[ui%window.CREW.length].svg(mood);
-const lpal=mood=>{const ui=L.kind==='unit'?L.ui:L.kind==='topic'?TOPICS.find(t=>t.id===L.id).ui:null;return ui==null?yeti(mood):pal(ui,mood)};
+const lpal=mood=>L.n==null?yeti(mood):pal(L.n,mood);
 // before the server has given someone a look, derive a steady one from their name
 function avatarFor(name,av){ if(!av){let n=0;for(const ch of String(name).toLowerCase())n=(n*31+ch.charCodeAt(0))>>>0;av={h:n%8,s:(n>>>4)%8,f:(n>>>8)%5}} return window.avatar(av)}
 const I={
@@ -167,20 +170,42 @@ function confetti(){for(let i=0;i<110;i++)bits.push({x:cv.width/2,y:cv.height*.4
 /* ---------- sessions ---------- */
 let view='home',L=null;
 const app=$('#app');
-const passed=id=>(S.l[id]||0)>0;
-const unlocked=i=>i===0||passed(TOPICS[i-1].id);
-function rank(o){const r=S.q[o.id];if(!r)return 0;if(r.b>=0)return 1;return 2+r.n} // unseen, then missed, then least seen
-const pick=(list,n)=>shuffle(list).sort((a,b)=>rank(a)-rank(b)).slice(0,n);
-function lessonItems(id){
-  const all=BY[id], other=pick(all.filter(o=>o.type!=='c'&&o.type!=='m'),2), m=all.filter(o=>o.type==='m');
-  const ch=pick(all.filter(o=>o.type==='c'),7-other.length-m.length);
-  const list=shuffle(ch.concat(other)); list.splice(3,0,...m); return list.map(o=>o.id);
+const allItems=()=>TOPICS.flatMap(t=>BY[t.id]);
+const isShaky=o=>S.q[o.id]&&S.q[o.id].b>=0, isDue=o=>isShaky(o)&&S.q[o.id].due<=day();
+// unseen questions, taking the least covered topics first so every topic shows up early
+function freshSpread(list,n){
+  const share={};TOPICS.forEach(t=>share[t.id]=BY[t.id].filter(o=>S.q[o.id]).length/BY[t.id].length);
+  const pool=shuffle(list.filter(o=>!S.q[o.id])),out=[];
+  while(out.length<n&&pool.length){let b=0;for(let i=1;i<pool.length;i++)if(share[pool[i].t]<share[pool[b].t])b=i;const o=pool.splice(b,1)[0];out.push(o);share[o.t]+=1/BY[o.t].length}
+  return out;
 }
+// top a lesson up to 10: due misses (no more than 5), then new ones, then whatever you saw longest ago
+function ten(first){
+  const out=[],have=new Set(),add=l=>{for(const o of l){if(out.length>=10)break;if(!have.has(o)){have.add(o);out.push(o)}}};
+  const all=allItems().filter(o=>o.type!=='m');
+  add(first);add(shuffle(all.filter(isDue)).slice(0,5));add(freshSpread(all,10));add(shuffle(all.filter(isShaky)));
+  add(all.filter(o=>S.q[o.id]).sort((a,b)=>S.q[a.id].t-S.q[b.id].t));add(shuffle(all));
+  return shuffle(out).map(o=>o.id);
+}
+function ofType(types,n){const rank=o=>isDue(o)?0:!S.q[o.id]?1:isShaky(o)?2:3;
+  return shuffle(allItems().filter(o=>types.includes(o.type))).sort((a,b)=>rank(a)-rank(b)||(S.q[a.id]?S.q[a.id].t:0)-(S.q[b.id]?S.q[b.id].t:0)).slice(0,n)}
+function lessonFor(style){
+  if(style==='warm')return ten(shuffle(allItems().filter(isShaky)).sort((a,b)=>isDue(b)-isDue(a)).slice(0,10));
+  if(style==='new')return ten(freshSpread(allItems().filter(o=>o.type!=='m'),10));
+  if(style==='match')return ten(ofType(['m'],3));
+  if(style==='pic')return ten(ofType(['p'],5));
+  if(style==='fill')return ten(ofType(['b','o'],6));
+  return ten([]);
+}
+function startLesson(n,i){const [style,name]=STYLES[i];begin(lessonFor(style),{kind:'path',n,i,name,lives:style==='boss'})}
+function startExtra(n){begin(mix(allItems().filter(o=>S.q[o.id])),{kind:'extra',n,name:'Extra practice'})}
+function startPack(){begin(mix(allItems()),{kind:'pack',name:'Summit pack'})}
+// the next thing on the mountain
+function goNext(){const n=doneUnits();if(n>=UNITN)return startPack();startLesson(n,STYLES.findIndex((x,i)=>!S.k[n+'.'+i]))}
 function begin(queue,opts){ if(!queue.length)return;
   L=Object.assign({queue,total:queue.length,done:0,hearts:3,xp:0,first:0,right:0,seen:{},t0:Date.now(),missed:0},opts);
   view='lesson';L.wasMet=met(day());render();
 }
-function startTopic(tp){begin(lessonItems(tp.id),{kind:'topic',id:tp.id,name:tp.name})}
 // topics under 60% on the latest imported test
 function weakTopics(){const t=Object.values(S.tests).filter(t=>t.topics).sort((a,b)=>b.t-a.t)[0];
   return new Set(t?Object.keys(t.topics).filter(k=>BY[k]&&t.topics[k][0]/t.topics[k][1]<.6):[])}
@@ -192,16 +217,15 @@ function mix(pool,n=10){ // mostly shaky, a few you already get right
   for(const src of [fresh,shaky.slice(7),strong.slice(3)]) for(const o of src){if(out.length>=n)break; if(!out.includes(o))out.push(o)}
   return shuffle(out).map(o=>o.id);
 }
-const unitRec=ui=>S.u[ui]||(S.u[ui]={runs:{},stars:0,starDay:''});
-function unitPanel(ui){
-  const u=UNITS[ui], r=unitRec(ui), boost=(r.runs[day()]||0)<2;
-  if(!unitDone(ui))return modal('Unit review locked','Pass every lesson in "'+u.name+'" to open it.',[['big ice','OK']]);
-  modal('Lock in '+u.name,'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)+' · 10 questions, mostly shaky ones plus a few you know. No timer, no lives. '+(boost?'Double XP right now.':'Normal XP now, double again tomorrow.')+' Get 9 right for a star (one a day).',
-    [['big','Start review',()=>startUnit(ui)],['link','Not now']]);
+const extraRec=n=>S.xs[n]||(S.xs[n]={stars:0,starDay:''});
+function extraPanel(n){
+  const r=extraRec(n);
+  if(!unitFull(n))return modal('Extra practice','Finish all six lessons in unit '+(n+1)+' to open it.',[['big ice','OK']]);
+  modal('Extra: unit '+(n+1),'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)+' · 10 questions, mostly ones you missed. Get 9 right for a star, one a day.',[['big','Start',()=>startExtra(n)],['link','Not now']]);
 }
-function startUnit(ui){const boost=(unitRec(ui).runs[day()]||0)<2;begin(mix(UNITS[ui].topics.flatMap(t=>BY[t.id])),{kind:'unit',ui,name:'Unit review',mult:boost?2:1})}
+function startTopic(tp){begin(mix(BY[tp.id]),{kind:'topic',id:tp.id,name:tp.name})}
 function startReview(){
-  const weak=weakTopics(), open=TOPICS.filter((t,i)=>unlocked(i)||weak.has(t.id)||BY[t.id].some(o=>S.q[o.id])).flatMap(t=>BY[t.id]);
+  let open=allItems().filter(o=>S.q[o.id]);if(open.length<10)open=allItems();
   begin(mix(open),{kind:'review',name:'Daily mix'});
 }
 function record(id,ok){
@@ -215,7 +239,7 @@ function answered(id,ok,hinted){
   const k=day(),d=S.d[k]||(S.d[k]={n:0,x:0,c:0}),first=!L.seen[id];
   if(first){L.seen[id]=1;L.first++;d.n++;if(ok){L.right++;d.c++}record(id,ok)}
   if(ok){const gain=(first?(hinted?5:10):5)*(L.mult||1);d.x+=gain;L.xp+=gain;L.done++;L.queue.shift()}
-  else{L.missed++;if(L.kind==='topic')L.hearts--;L.queue.push(L.queue.shift())}
+  else{L.missed++;if(L.lives)L.hearts--;L.queue.push(L.queue.shift())}
   save();
 }
 
@@ -240,44 +264,61 @@ function render(){
   if(cheer.length){cheer.forEach(p=>S.seen[p.name]=day());save();beep(SND.ok);confetti();modal('You got a cheer',cheer.map(p=>p.name).join(' and ')+' cheered you on today.',[['big','Nice']])}
 }
 function home(main){
-  let idx=0,current=null;
-  UNITS.forEach((u,ui)=>{
-    const head=el('div','unit '+u.color,I.cap+`<small>UNIT ${ui+1} OF ${UNITS.length}</small><b></b>`);$('b',head).textContent=u.name;main.append(head);
-    const path=el('div','path '+u.color);main.append(path);
-    const open=unlocked(idx);
-    const side=el('button','side '+(ui%2?'r':'l')+(open?'':' dim'),pal(ui,open?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<unitRec(ui).stars?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.300l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
-    side.type='button';side.setAttribute('aria-label','Unit review: '+u.name+', '+unitRec(ui).stars+' of 3 stars');side.onclick=()=>unitPanel(ui);
-    const off=[0,46,66,46,0,-46,-66,-46];
-    u.topics.forEach((t,j)=>{
-      const i=idx++,tp=TOPICS[i],done=passed(t.id),can=unlocked(i),cur=can&&!done;
-      const seen=BY[t.id].filter(o=>S.q[o.id]).length/BY[t.id].length;
-      const sign=ui%2?-1:1;
-      const n=el('div','node '+(done?'done':can?'':'locked'));n.style.setProperty('--x',off[j%8]*sign+'px');
-      const b=el('button','disc',done?I.check:can?I.star:I.lock);b.setAttribute('aria-label',t.name+(can?'':' (locked)'));
-      b.onclick=()=>popup(tp,i);
-      if(cur||done){const c=2*Math.PI*48;n.append(el('div','',`<svg class="ring" viewBox="0 0 108 108"><circle cx="54" cy="54" r="48" fill="none" stroke="#2a3b50" stroke-width="7"/><circle cx="54" cy="54" r="48" fill="none" stroke="${done?'#ffd166':'#7fd4ff'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${seen*c} ${c}" transform="rotate(-90 54 54)"/></svg>`).firstChild)}
-      n.append(b,tx('div','name',t.name));
-      if(cur&&!current){current=n;n.append(tx('div','start','START'))}
-      path.append(n);
-    });
-    path.append(side);
-    const all=u.topics.every(t=>passed(t.id)),got=S.ch[ui];
-    const chest=el('button','',I.chest(!!got));chest.setAttribute('aria-label','Unit reward chest');
-    chest.onclick=()=>{ if(got||!all){modal(got?'Chest already opened':'Locked chest',got?'You earned this one.':'Finish every lesson in this unit to open it.',[['big ice','OK']]);return}
-      S.ch[ui]=1;const k=day(),d=S.d[k]||(S.d[k]={n:0,x:0,c:0});d.x+=50;save();beep(SND.win);confetti();render();modal('+50 XP','Unit '+(ui+1)+' cleared. Nice work.',[['big','Sweet']])};
-    path.append(chest);
-  });
+  const r=readiness(),done=doneUnits(),cur=Math.min(done,UNITN-1),top=done>=UNITN,summit=top&&r.ready&&r.mid>=GOAL;
+  const goal=GOAL/10,now=r.ready?Math.round(r.mid/10):null;
+  const head=el('div','unit '+UNITS[cur%UNITS.length].color,I.cap+'<small></small><b></b>');
+  $('small',head).textContent=top?'ALL '+UNITN+' UNITS DONE':'UNIT '+(cur+1)+' OF '+UNITN;
+  $('b',head).textContent=now==null?'Readiness shows after '+Math.max(0,80-r.n)+' more questions':'Readiness '+now+'% · goal '+goal+'%';
+  main.append(head);
+  const peak=el('div','peak'+(summit?' won':''),'<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M0 110L100 18L200 110z" fill="#1d3352"/><path d="M100 18L130 46L116 43L104 58L90 41L72 44z" fill="#eef8ff"/><path d="M100 18V0" stroke="#ffd166" stroke-width="4"/><path d="M102 1L126 8L102 17z" fill="#ffd166"/></svg>');
+  peak.append(tx('b','',summit?'Summit reached':'Summit'),tx('p','',summit?'All units done and '+goal+'% ready. Book the exam.':'Needs all '+UNITN+' units and '+goal+'% ready.'));
+  if(top){if(!summit)peak.append(tx('p','',now==null||now<goal?'Keep playing summit packs, and add a new Udemy score.':''));peak.append(btn('big',summit?'Play a summit pack':'Summit pack: your weak spots',startPack))}
+  main.append(peak);
+  let current=null;
+  // drawn top down so you climb upwards
+  for(let n=UNITN-1;n>=0;n--){
+    const full=unitFull(n),here=!top&&n===cur,color=UNITS[n%UNITS.length].color;
+    const path=el('div','path '+color+(here?'':' short'));main.append(path);
+    const sway=[0,46,66,46,0,-46,-66,-46],sign=n%2?-1:1;
+    const node=(cls,icon,label,x,fn)=>{const d=el('div','node '+cls);d.style.setProperty('--x',x+'px');const b=el('button','disc',icon);b.setAttribute('aria-label',label);b.onclick=fn;d.append(b,tx('div','name',label));path.append(d);return d};
+    if(here){
+      path.append(tx('div','kind','Unit '+(n+1)+' · about an hour'));
+      const at=STYLES.findIndex((x,i)=>!S.k[n+'.'+i]);
+      for(let i=STYLES.length-1;i>=0;i--){
+        const ok=!!S.k[n+'.'+i],open=ok||i===at;
+        const d=node(ok?'done':open?'':'locked',ok?I.check:open?I.star:I.lock,STYLES[i][1]+' · '+STYLES[i][2],sway[i%8]*sign,
+          ()=>open?startLesson(n,i):modal(STYLES[i][1],'Finish the lesson before it to open this one.',[['big ice','Got it']]));
+        if(i===at){d.append(tx('div','start','START'));current=d}
+      }
+    }else node(full?'done':'locked',full?I.check:I.lock,'Unit '+(n+1),sway[n%8],
+      ()=>full?extraPanel(n):modal('Unit '+(n+1),'Finish the units below it first. Ahead of schedule is fine: play as many as you like.',[['big ice','Got it']]));
+    if(here||full){
+      const side=el('button','side '+(n%2?'r':'l')+(full?'':' dim'),pal(n,full?'happy':'sad')+'<span class="stars">'+[0,1,2].map(k=>'<svg class="'+(k<extraRec(n).stars?'on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" stroke-width="3" stroke-linejoin="round"/></svg>').join('')+'</span>');
+      side.type='button';side.setAttribute('aria-label','Extra practice, unit '+(n+1)+', '+extraRec(n).stars+' of 3 stars');side.onclick=()=>extraPanel(n);path.append(side);
+    }
+  }
   main.append(el('div','pad'));
-  if(current&&passed(TOPICS[0].id)) requestAnimationFrame(()=>current.scrollIntoView({block:'center'}));
+  if(current&&Object.keys(S.k).length) requestAnimationFrame(()=>current.scrollIntoView({block:'center'}));
+  else if(!top) requestAnimationFrame(()=>{main.scrollTop=main.scrollHeight});
+  checkIn();
+}
+// at units 10 and 20: where you are heading and what to fix
+function checkIn(){
+  const done=doneUnits(),n=[20,10].find(n=>done>=n&&!S.ck[n]);
+  if(!n||document.querySelector('.modal'))return;
+  S.ck[n]=Date.now();save();
+  const r=readiness(),first=Object.keys(S.rh).sort()[0];
+  const weak=TOPICS.map(t=>{const seen=BY[t.id].filter(o=>S.q[o.id]);return {name:t.name,miss:seen.length?seen.filter(isShaky).length/seen.length:0}}).filter(t=>t.miss>0).sort((a,b)=>b.miss-a.miss).slice(0,3).map(t=>t.name);
+  let text=r.ready?'You are about '+Math.round(r.mid/10)+'% ready. Goal '+GOAL/10+'%.':'';
+  if(r.ready&&first&&first!==day()){const guess=Math.max(0,Math.min(95,Math.round((r.mid+(r.mid-S.rh[first])/done*(UNITN-done))/10)));text+=' At this pace, about '+guess+'% by unit '+UNITN+' (rough).'}
+  text+=weak.length?' Work on: '+weak.join(', ')+'.':'';
+  text+=Object.keys(S.tests).length?'':' Add a Udemy score under Progress for a truer number.';
+  modal('Unit '+n+' check',text,[['big','Keep climbing']]);
 }
 function modal(title,text,actions){
   const m=el('div','modal'),c=el('div');c.append(tx('h3','',title),tx('p','',text));
   actions.forEach(([cls,label,fn])=>c.append(btn(cls,label,()=>{m.remove();fn&&fn()})));
   m.onclick=e=>{if(e.target===m)m.remove()};m.append(c);document.body.append(m);
-}
-function popup(tp,i){
-  if(!unlocked(i))return modal(tp.name,'Pass "'+TOPICS[i-1].name+'" first to unlock this one.',[['big ice','Got it']]);
-  modal(tp.name,passed(tp.id)?'Passed '+S.l[tp.id]+'x. Practice it again for more XP.':'7 questions, 3 lives. Pass to unlock the next lesson.',[['big',passed(tp.id)?'Practice':'Start',()=>startTopic(tp)],['link','Not now']]);
 }
 function review(main){
   const w=el('div','pad');main.append(w);
@@ -286,8 +327,8 @@ function review(main){
   const a=el('div','panel');a.style.marginTop='14px';
   a.append(tx('b','',"Today's mix: 10 questions"),tx('p','','Miss one and it comes back after 1 day, then 3, then 7. Get all three right and it counts as strong. Each mix takes shaky ones first, then a few strong ones so you keep them. No lives lost.'),btn('big',"Start today's mix",startReview));
   w.append(a);
-  const b=el('div','panel');b.append(tx('b','','Unit reviews'));b.append(tx('p','','Open once you pass every lesson in a unit. Replay as often as you like.'));
-  UNITS.forEach((u,ui)=>{const x=btn('opt',(unitDone(ui)?'':'🔒 ')+u.name+'  '+'★'.repeat(unitRec(ui).stars),()=>unitPanel(ui));b.append(x)});w.append(b);
+  const b=el('div','panel');b.append(tx('b','','Drill one topic'),tx('p','','10 questions on just that topic.'));
+  TOPICS.forEach(t=>b.append(btn('opt',t.name,()=>startTopic(t))));w.append(b);
 }
 // one score, a 0 to 100% track with the likely range and the goal line, and the gap
 function meter(r){
@@ -303,52 +344,24 @@ function meter(r){
 }
 /* ---------- practice test import ---------- */
 function sheetModal(){const m=el('div','modal'),c=el('div','tall');m.append(c);m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m);return {m,c}}
-function addTest(){
-  const {m,c}=sheetModal(), prompt=window.importPrompt(TOPICS,location.origin);
-  c.append(tx('h3','','Add a practice test'),el('ol','stepsl','<li><b>Copy your results page</b><br>Press Cmd+A, then Cmd+C (screenshots or a PDF work too)</li><li><b>Send our prompt to your AI</b><br>then paste or attach your results</li><li><b>Tap the link it gives you</b><br>you check it before it saves</li>'));
-  const copy=async()=>{try{await navigator.clipboard.writeText(prompt);note.textContent='Prompt copied. Paste it into your AI, then your results.'}catch(e){box.hidden=false;box.select()}};
-  const note=tx('p','',''), box=el('textarea');box.value=prompt;box.readOnly=true;box.hidden=true;box.rows=5;
-  if(navigator.share)c.append(btn('big','Send to my AI',async()=>{try{await navigator.share({text:prompt})}catch(e){if(e.name!=='AbortError')copy()}}),btn('big ice','Copy prompt instead',copy));
-  else c.append(btn('big','Copy prompt',copy));
-  const link=el('input');link.placeholder='Link didn\'t open? Paste it here';link.setAttribute('aria-label','Paste the link from your AI');
-  link.oninput=()=>{const r=window.parseImport(link.value,TOPICS.map(t=>t.id));if(r){m.remove();testSheet(r,()=>saveTest(r))}};
-  c.append(note,box,link,btn('link','Close',()=>m.remove()));
-}
-// preview of an imported (onSave set) or already saved test
-function testSheet(r,onSave){
+// the areas saved with an earlier imported test
+function testSheet(r){
   const {m,c}=sheetModal();
   c.append(tx('h3','',r.name||'Practice test'),el('div','bigpct',`<b>${r.pct}%</b><span>goal ${GOAL/10}%</span>`));
-  const rows=Object.entries(r.topics||{}).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
-  rows.forEach(([id,[ok,n]])=>{const t=TOPICS.find(t=>t.id===id), pc=ok/n*100, row=el('div','row');
+  Object.entries(r.topics||{}).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).forEach(([id,[ok,n]])=>{const t=TOPICS.find(t=>t.id===id),pc=ok/n*100,row=el('div','row');
     row.append(tx('span','',t?t.name:'Something else'),tx('span','',ok+' of '+n));
     c.append(row,el('div','bar '+(pc<50?'low':pc<GOAL/10?'mid':'high'),`<i style="width:${Math.max(4,pc)}%"></i>`))});
-  if(onSave)c.append(tx('p','','Weak areas come up more in your reviews.'),btn('big','Save results',()=>{m.remove();onSave()}),btn('link','Cancel',()=>{window.clearImport();m.remove()}));
-  else c.append(btn('big ice','Close',()=>m.remove()));
-  m.onclick=null;
+  c.append(btn('big ice','Close',()=>m.remove()));
 }
-function saveTest(r){
-  const same=Object.values(S.tests).find(t=>t.name===r.name&&t.pct===r.pct&&JSON.stringify(t.topics)===JSON.stringify(r.topics));
-  if(!same){const t=Date.now();S.tests[t]={t,pct:r.pct,day:day(),name:r.name,topics:r.topics};save()}
-  window.clearImport();view='stats';render();modal(same?'Already saved':'Saved',same?'That test is already on your list.':'Your readiness score now includes it.',[['big','OK']]);
-}
-function checkImport(){
-  window.stashImport(); const h=window.pendingImport();
-  if(!h||!ME||view==='who'||view==='lesson'||document.querySelector('.modal'))return;
-  const r=window.parseImport(h,TOPICS.map(t=>t.id));
-  if(!r){window.clearImport();return modal('That link didn\'t work','Ask your AI for the link again.',[['big ice','OK']])}
-  testSheet(r,()=>saveTest(r));
-}
-window.addEventListener('hashchange',checkImport);
-
 function stats(main){
   const w=el('div','pad');main.append(w);
   const r=readiness(), p=el('div','panel');p.append(tx('small','ready-h','EXAM READINESS'));
   if(r.ready)p.append(meter(r));
-  else p.append(tx('h2','','Not enough yet'),tx('p','','Answer '+(80-r.n)+' more different questions, or log a practice test.'));
+  else p.append(tx('h2','','Not enough yet'),tx('p','','Answer '+(80-r.n)+' more different questions, or add a practice score.'));
   r.doms.forEach(d=>{const row=el('div','row');row.append(tx('span','',d.name+' ('+d.w+'%)'),tx('span','',d.n?Math.round(d.pct*100)+'% right':'not started'));p.append(row,el('div','bar',`<i style="width:${d.pct*100}%"></i>`))});
-  const inp=el('input');inp.id='test';inp.type='number';inp.min=0;inp.max=100;inp.inputMode='numeric';inp.placeholder='Practice test score %';inp.setAttribute('aria-label','Practice test score in percent');
-  p.append(btn('big','Add a practice test',addTest),tx('p','','or just type a score'),inp,btn('big ice','Log practice test',()=>{const v=Number(inp.value);if(!(v>0&&v<=100))return inp.focus();const t=Date.now();S.tests[t]={t,pct:v,day:day()};save();render()}));
-  const ts=Object.values(S.tests).sort((a,b)=>a.t-b.t);if(ts.length){p.append(tx('p','','Logged tests (tap for areas)'));ts.slice().reverse().forEach(t=>{const b=btn('opt',(t.name||'Typed score')+' · '+t.pct+'% · '+t.day.slice(5),()=>t.topics&&testSheet(t,null));p.append(b)})}
+  const inp=el('input');inp.id='test';inp.type='number';inp.min=0;inp.max=100;inp.inputMode='numeric';inp.placeholder='Your score %';inp.setAttribute('aria-label','Practice test score in percent');
+  p.append(tx('p','','Took a Udemy practice exam? Type the score.'),inp,btn('big ice','Save score',()=>{const v=Number(inp.value);if(!(v>0&&v<=100))return inp.focus();const t=Date.now();S.tests[t]={t,pct:v,day:day()};save();render()}));
+  const ts=Object.values(S.tests).sort((a,b)=>a.t-b.t);if(ts.length){p.append(tx('p','','Saved scores'));ts.slice().reverse().forEach(t=>{const b=btn('opt',(t.name||'Udemy score')+' · '+t.pct+'% · '+t.day.slice(5),()=>t.topics&&testSheet(t));p.append(b)})}
   w.append(p);
   const all=Object.keys(S.d),tot=all.reduce((a,k)=>a+S.d[k].n,0),cor=all.reduce((a,k)=>a+S.d[k].c,0);
   const q=el('div','panel');q.append(tx('b','',ME+': '+tot+' answered'+(tot?', '+Math.round(cor/tot*100)+'% right first try':'')),tx('p','',synced==='online'?'Progress is saved online.':'Progress is saved on this phone only right now.'),btn('big ice',S.mute?'Sound is off':'Sound is on',()=>{S.mute=S.mute?0:1;save();render()}),btn('link',gh?'Sign out':'Switch player',()=>{push();ME='';localStorage.removeItem('flurry-me');if(gh){location.href='/api/auth?step=logout';return}view='who';render()}));w.append(q);
@@ -361,7 +374,7 @@ function league(main){
   const mine=summary(), wk=weekStart();
   const rows=[{name:ME,summary:mine,av:AV},...OTHERS].map(p=>{const m=p.summary||{};return {name:p.name,av:p.av,xp:m.week===wk?m.xp:0,streak:m.day>=day(-1)?m.streak||0:0,units:m.units||0,ready:m.ready}}).sort((a,b)=>b.xp-a.xp);
   rows.forEach((r,i)=>{const c=el('div','panel rank'+(r.name===ME?' me':''));
-    c.append(tx('b','',['🥇','🥈','🥉'][i]||String(i+1)),el('div','avatar big-a',avatarFor(r.name,r.av)));const mid=el('div');mid.append(tx('b','',r.name),tx('p','','Streak '+r.streak+' · '+r.units+'/'+UNITS.length+' units'+(r.ready?' · '+Math.round(r.ready/10)+'% ready':'')));c.append(mid,tx('b','xp',r.xp+' XP'));
+    c.append(tx('b','',['🥇','🥈','🥉'][i]||String(i+1)),el('div','avatar big-a',avatarFor(r.name,r.av)));const mid=el('div');mid.append(tx('b','',r.name),tx('p','','Streak '+r.streak+' · '+r.units+'/'+UNITN+' units'+(r.ready?' · '+Math.round(r.ready/10)+'% ready':'')));c.append(mid,tx('b','xp',r.xp+' XP'));
     if(r.name!==ME){const sent=S.cheers[r.name]===day();const b=btn('cheer',sent?'Cheered':'Cheer 👏',()=>{S.cheers[r.name]=day();save();beep(SND.ok);confetti();render()});b.disabled=sent;c.append(b)}
     w.append(c)});
   if(!OTHERS.length)w.append(tx('p','kind','No friends here yet. Send them your invite link.'));
@@ -395,12 +408,12 @@ function explain(body,it,ok,detail,picks){
   body.append(more);
 }
 function lesson(){
-  if(L.kind==='topic'&&L.hearts<=0){view='fail';return render()}
+  if(L.lives&&L.hearts<=0){view='fail';return render()}
   if(!L.queue.length){view='done';return finishSession()}
   const it=ITEM[L.queue[0]],missedBefore=S.q[it.id]&&S.q[it.id].b>=0;
   let hinted=false;
   const head=el('div','lhead');
-  head.append(btn('x','×',()=>modal('Quit this lesson?','Questions you answered still count toward today.',[['big ice','Keep going'],['link','Quit',()=>{view='home';render()}]])),el('div','bar',`<i style="width:${L.done/L.total*100}%"></i>`),el('div','stat',L.kind==='topic'?I.heart+`<span>${L.hearts}</span>`:I.redo));
+  head.append(btn('x','×',()=>modal('Quit this lesson?','Questions you answered still count toward today.',[['big ice','Keep going'],['link','Quit',()=>{view='home';render()}]])),el('div','bar',`<i style="width:${L.done/L.total*100}%"></i>`),el('div','stat',L.lives?I.heart+`<span>${L.hearts}</span>`:I.redo));
   $('.x',head).setAttribute('aria-label','Quit lesson');
   const main=el('main'),q=el('div','q');main.append(q);
   const foot=el('div','foot');
@@ -462,29 +475,31 @@ function lesson(){
   }
 }
 function finishSession(){
-  if(L.kind==='topic')S.l[L.id]=(S.l[L.id]||0)+1;
-  if(L.kind==='unit'){const r=unitRec(L.ui);r.runs[day()]=(r.runs[day()]||0)+1;if(L.right>=9&&r.starDay!==day()&&r.stars<3){r.stars++;r.starDay=day();L.star=true}if(L.right>=9)S.aces[day()]=1}
-  const k=day(),d=S.d[k]||(S.d[k]={n:0,x:0,c:0}),bonus=L.kind==='topic'?L.hearts*2:0;d.x+=bonus;L.xp+=bonus;
+  const k=day(),d=S.d[k]||(S.d[k]={n:0,x:0,c:0});
+  let bonus=L.lives?L.hearts*2:0;
+  if(L.kind==='path'){const was=unitFull(L.n);S.k[L.n+'.'+L.i]=S.k[L.n+'.'+L.i]||Date.now();if(!was&&unitFull(L.n)){L.cleared=L.n+1;bonus+=50}}
+  if(L.kind==='extra'){const r=extraRec(L.n);if(L.right>=9&&r.starDay!==day()&&r.stars<3){r.stars++;r.starDay=day();L.star=true}if(L.right>=9)S.aces[day()]=1}
+  d.x+=bonus;L.xp+=bonus;
   L.secs=Math.round((Date.now()-L.t0)/1000);L.newStreak=!L.wasMet&&met(k);save();beep(SND.win);confetti();render();
 }
 function finished(){
   const main=el('main'),c=el('div','center');main.append(c);app.append(main);
   const t=today(),goal=goalFor(day()),left=Math.max(0,goal-t.n);
-  c.append(el('div','m',lpal('wow')),tx('h1','',L.newStreak?streak()+' day streak!':L.star?'Star earned!':L.kind==='topic'?'Lesson complete!':'Review complete!'));
+  c.append(el('div','m',lpal('wow')),tx('h1','',L.cleared?'Unit '+L.cleared+' done!':L.newStreak?streak()+' day streak!':L.star?'Star earned!':L.kind==='path'?'Lesson complete!':'Practice complete!'));
   const acc=L.first?Math.round(L.right/L.first*100):0;
   c.append(el('div','cards',`<div style="--c:#ffd166"><small>XP</small><b>${L.xp}</b></div><div style="--c:#3fe0b0"><small>Accuracy</small><b>${acc}%</b></div><div style="--c:#7fd4ff"><small>Time</small><b>${L.secs/60|0}:${String(L.secs%60).padStart(2,'0')}</b></div>`));
   const miss=L.first-L.right;
   c.append(tx('p','',(miss?miss+' miss'+(miss>1?'es come':' comes')+' back tomorrow. ':'No misses. ')+(left?left+' more to hit today\'s goal.':'Daily goal done.')));
-  const next=TOPICS.find((x,i)=>unlocked(i)&&!passed(x.id));
-  if(left) c.append(btn('big','Keep going',()=>next?startTopic(next):startReview()));
-  c.append(btn(left?'link':'big',left?'Back to path':'Continue',()=>{view='home';render()}));
+  const go=left||L.kind==='path';
+  if(go) c.append(btn('big',L.cleared&&!left?'Bonus: start unit '+(L.cleared+1):'Keep going',goNext));
+  c.append(btn(go?'link':'big',go?'Back to the mountain':'Continue',()=>{view='home';render()}));
 }
 function failed(){
   const main=el('main'),c=el('div','center');main.append(c);app.append(main);
-  c.append(el('div','m',lpal('sad')),tx('h1','','Out of lives'),tx('p','','Your answers still count toward today. Try the lesson again with a fresh mix.'),btn('big','Try again',()=>startTopic(TOPICS.find(t=>t.id===L.id))),btn('link','Back to path',()=>{view='home';render()}));
+  c.append(el('div','m',lpal('sad')),tx('h1','','Out of lives'),tx('p','','Your answers still count toward today. Try the lesson again with a fresh mix.'),btn('big','Try again',()=>startLesson(L.n,L.i)),btn('link','Back to the mountain',()=>{view='home';render()}));
 }
 
 /* ---------- boot ---------- */
 if(ME)load(); else view='who';
-render();frame();window.stashImport();connect().then(checkImport,checkImport);
+render();frame();connect();
 })();

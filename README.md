@@ -7,14 +7,15 @@ A snowy, game-style study app for the SnowPro Core (COF-C03) exam. A few friends
 > **This is just for fun.** It was built quickly by a few people studying for the exam and should be treated that way. It is not official exam prep, the questions are not all verified, and the readiness score is a rough guess. Check anything important against Snowflake's own documentation and study guide.
 
 ## What's in it
-- A path of 9 units and 24 topics, each unit with its own snow friend
+- A mountain of 30 units, about an hour each: six lessons with their own style (warm-up, new stuff, match-up, picture round, fill and order, boss round). Finish early and keep climbing
+- The summit needs all 30 units and 80% readiness, with check-ins at units 10 and 20 and endless weak-spot packs at the top
 - 503 original items, weighted like the exam outline: multiple choice, matching, fill in the blank, ordering and picture questions, with hints
-- Daily goal of 60 questions (about an hour), streaks, XP and 3 lives per lesson
+- Daily goal of 60 questions (about an hour), streaks, XP, and 3 lives in the boss round
 - Missed questions come back after 1, 3 and 7 days
 - After each answer: why the right one is right, and why each wrong option is wrong
-- Unit reviews that unlock when you finish a unit, with up to 3 stars
-- A readiness meter with an 80% goal, which you can feed practice test scores
-- Practice test import: send our prompt and your results to your own AI, then tap its link. Only scores by topic come in, never question text
+- Extra practice beside each finished unit, with up to 3 stars
+- A Review tab for your daily mix or drilling one topic
+- A readiness meter with an 80% goal that blends your answers with practice test scores you type in
 - A weekly league with cheers, badges and a winter-gear avatar for each player
 
 ## Run your own
