@@ -1,9 +1,9 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "flurry-snowpro.vercel.app" }],
-      "destination": "https://flurrydojo.vercel.app/:path*",
+      "destination": "https://flurrydojo.vercel.app/$1",
       "permanent": true
     }
   ]
