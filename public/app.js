@@ -81,10 +81,10 @@ const addDays=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);retu
 const mondayOf=k=>addDays(k,-((new Date(k+'T12:00').getDay()+6)%7));
 const weekDays=w=>[0,1,2,3,4,5,6].map(i=>addDays(w,i));
 const weekTotal=w=>weekDays(w).reduce((a,k)=>a+(S.d[k]?S.d[k].x:0),0);
-const BADGES={win:['Week winner','Most XP','#d9902b','<path d="M-18 12L-22-12l12 9L0-18l10 15 12-9-4 24z"/>'],
-  week:['Full week','Goal every day','#e8637f','<path d="M3-20c2 9 13 10 13 21a16 16 0 01-32 0c0-8 6-9 6-15 4 2 6 4 6 8 4-4 6-8 7-14z"/>'],
-  star:['Unit star','Ace an extra','#7d6bf0','<path d="M0-20l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/>'],
-  up:['Climber','Score went up','#179f9a','<path d="M0-20L18 0H8v18H-8V0h-10z"/>']};
+const BADGES={win:['Weekly top XP','Most XP among friends','#d9902b','<path d="M-18 12L-22-12l12 9L0-18l10 15 12-9-4 24z"/>','Earn the most XP of anyone in your league over a week (Monday to Sunday).'],
+  week:['Perfect week','Daily goal all 7 days','#e8637f','<path d="M3-20c2 9 13 10 13 21a16 16 0 01-32 0c0-8 6-9 6-15 4 2 6 4 6 8 4-4 6-8 7-14z"/>','Hit your daily goal every day from Monday to Sunday. Days off count.'],
+  star:['Extra ace','9 of 10 on an extra','#7d6bf0','<path d="M0-20l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/>','Get at least 9 of 10 right on an extra practice. Tap the friend beside a finished unit.'],
+  up:['Readiness up','Higher than last week','#179f9a','<path d="M0-20L18 0H8v18H-8V0h-10z"/>','End a week with a higher exam readiness than before.']};
 // Badges are handed out once, the first time the app is open after a week ends.
 function award(){
   const wk=mondayOf(day()), last=addDays(wk,-7); let won=[];
@@ -101,8 +101,10 @@ function award(){
   return won;
 }
 function badge(id,count,on){
-  const [name,how,col,icon]=BADGES[id];
-  return el('div','badge',`<svg viewBox="-46 -46 92 92" aria-hidden="true"><polygon points="0,-40 34.6,-20 34.6,20 0,40 -34.6,20 -34.6,-20" fill="${on?col:'#2a3b50'}" stroke="${on?col:'#3a4e66'}" stroke-width="6" stroke-linejoin="round"/><g fill="${on?'#fff':'#56708c'}">${icon}</g></svg><b>${name}</b><small>${how}</small>${count?`<em>x${count}</em>`:''}`);
+  const [name,how,col,icon,full]=BADGES[id], times=count?'Earned '+count+(count>1?' times.':' time.'):'Not earned yet.', what=full+' Handed out after each week ends.';
+  const b=el('button','badge',`<svg viewBox="-46 -46 92 92" aria-hidden="true"><polygon points="0,-40 34.6,-20 34.6,20 0,40 -34.6,20 -34.6,-20" fill="${on?col:'#2a3b50'}" stroke="${on?col:'#3a4e66'}" stroke-width="6" stroke-linejoin="round"/><g fill="${on?'#fff':'#56708c'}">${icon}</g></svg><b>${name}</b><small>${how}</small>${count>1?`<em>${count}x</em>`:''}`);
+  b.type='button';b.title=what+' '+times;b.onclick=()=>modal(name,what+' '+times,[['big ice','Got it']]);
+  return b;
 }
 function wonPopup(ids){
   const m=el('div','modal'),c=el('div'),row=el('div','won');ids.forEach(i=>row.append(badge(i,0,true)));
@@ -151,9 +153,17 @@ const I={
 };
 
 /* ---------- sound ---------- */
-let ac=null;
-function beep(notes){ if(S.mute)return; try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume&&ac.resume();
-  notes.forEach(([f,at])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25)})}catch(e){} }
+// Sounds are tiny WAV clips made here and played like any other audio.
+const clips={};
+function clip(notes){
+  const rate=22050,n=Math.ceil((Math.max(...notes.map(x=>x[1]))+.25)*rate),v=new DataView(new ArrayBuffer(44+n*2));
+  const text=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  text(0,'RIFF');v.setUint32(4,36+n*2,true);text(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);text(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){let a=0;for(const [f,at] of notes){const u=i/rate-at;if(u>=0&&u<.24)a+=Math.asin(Math.sin(2*Math.PI*f*u))*2/Math.PI*Math.pow(.01,u/.24)*Math.min(1,u/.008)}
+    v.setInt16(44+i*2,Math.max(-1,Math.min(1,a*.7))*32767,true)}
+  return URL.createObjectURL(new Blob([v],{type:'audio/wav'}));
+}
+function beep(notes){ if(S.mute)return; try{const k=notes.join(),p=new Audio(clips[k]||(clips[k]=clip(notes))).play();if(p)p.catch(()=>{});return p}catch(e){} }
 const SND={ok:[[660,0],[990,.1]],no:[[220,0],[165,.14]],win:[[523,0],[659,.12],[784,.24],[1047,.36]]};
 
 /* ---------- snow and confetti ---------- */
