@@ -47,7 +47,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- dates, goal, streak ---------- */
 const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const goalFor=k=>{const w=new Date(k+'T12:00').getDay();return(w===0||w===6)?15:30};
+// about an hour of practice a day; days before 24 Dec keep the old goal so earlier streaks still count
+const goalFor=k=>{if(k>='2026-12-24')return 60;const w=new Date(k+'T12:00').getDay();return(w===0||w===6)?15:30};
 const today=()=>S.d[day()]||{n:0,x:0,c:0};
 const met=k=>S.d[k]&&S.d[k].n>=goalFor(k);
 function streak(){let n=met(day())?1:0;for(let i=-1;i>-400;i--){const k=day(i);if(met(k))n++;else if(!REST.includes(k))break}return n}
