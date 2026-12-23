@@ -252,7 +252,10 @@ function render(){
   if(view==='fail')return failed();
   const t=today(),goal=goalFor(day()),top=el('div','top');
   const me=el('button','avatar',avatarFor(ME,AV));me.type='button';me.setAttribute('aria-label','You. Open the league');me.onclick=()=>{view='league';render()};
-  top.append(me,el('div','stat',I.flame(met(day())?'#ff9f45':'#56708c')+`<span>${streak()}</span>`),el('div','stat',I.gem+`<span>${xp()}</span>`),el('div','stat',I.target+`<span>${t.n}/${goal}</span>`));
+  me.title='You: open the league';
+  // hover or tap to see what each number is
+  const stat=(icon,val,name,what)=>{const b=el('button','stat',icon+`<span>${val}</span>`);b.type='button';b.title=name+': '+what;b.setAttribute('aria-label',name+' '+val+'. '+what);b.onclick=()=>modal(name,what,[['big ice','Got it']]);return b};
+  top.append(me,stat(I.flame(met(day())?'#ff9f45':'#56708c'),streak(),'Day streak','Days in a row you hit your daily goal.'),stat(I.gem,xp(),'XP','Points for right answers. The league ranks them each week.'),stat(I.target,t.n+'/'+goal,"Today's goal",'Questions answered today, out of the '+goal+' to hit.'));
   const gl=el('div','goal',`<small><span>${t.n>=goal?'Daily goal done. Streak safe!':'Today: answer '+goal+' questions'}</span><span>${Math.max(0,goal-t.n)?Math.max(0,goal-t.n)+' to go':'+extra'}</span></small><div class="bar gold"><i style="width:${Math.min(100,t.n/goal*100)}%"></i></div>`);
   const main=el('main');app.append(top,gl);
   if(view==='home')app.append(readyLine());
@@ -377,7 +380,7 @@ function stats(main){
   const ts=Object.values(S.tests).sort((a,b)=>a.t-b.t);if(ts.length){p.append(tx('p','','Saved scores'));ts.slice().reverse().forEach(t=>{const b=btn('opt',(t.name||'Udemy score')+' · '+t.pct+'% · '+t.day.slice(5),()=>t.topics&&testSheet(t));p.append(b)})}
   w.append(p);
   const all=Object.keys(S.d),tot=all.reduce((a,k)=>a+S.d[k].n,0),cor=all.reduce((a,k)=>a+S.d[k].c,0);
-  const q=el('div','panel');q.append(tx('b','',ME+': '+tot+' answered'+(tot?', '+Math.round(cor/tot*100)+'% right first try':'')),tx('p','',synced==='online'?'Progress is saved online.':'Progress is saved on this phone only right now.'),btn('big ice',S.mute?'Sound is off':'Sound is on',()=>{S.mute=S.mute?0:1;save();render()}),btn('link',gh?'Sign out':'Switch player',()=>{push();ME='';localStorage.removeItem('flurry-me');if(gh){location.href='/api/auth?step=logout';return}view='who';render()}));w.append(q);
+  const q=el('div','panel');q.append(tx('b','',ME+': '+tot+' answered'+(tot?', '+Math.round(cor/tot*100)+'% right first try':'')),tx('p','',synced==='online'?'Progress is saved online.':'Progress is saved on this phone only right now.'),btn('big ice',S.mute?'Sound is off':'Sound is on',()=>{S.mute=S.mute?0:1;save();beep(SND.ok);render()}),btn('link',gh?'Sign out':'Switch player',()=>{push();ME='';localStorage.removeItem('flurry-me');if(gh){location.href='/api/auth?step=logout';return}view='who';render()}));w.append(q);
   TOPICS.forEach(t=>{const ids=BY[t.id].map(o=>o.id),seen=ids.filter(i=>S.q[i]),miss=seen.filter(i=>S.q[i].b>=0).length;
     const row=el('div','row');row.append(tx('span','',t.name),tx('span','',seen.length+'/'+ids.length+' seen'+(miss?', '+miss+' shaky':'')));
     w.append(row,el('div','bar'+(miss?'':' gold'),`<i style="width:${seen.length/ids.length*100}%"></i>`))});
