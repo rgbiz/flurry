@@ -180,10 +180,13 @@ function begin(queue,opts){ if(!queue.length)return;
   view='lesson';L.wasMet=met(day());render();
 }
 function startTopic(tp){begin(lessonItems(tp.id),{kind:'topic',id:tp.id,name:tp.name})}
+// topics under 60% on the latest imported test
+function weakTopics(){const t=Object.values(S.tests).filter(t=>t.topics).sort((a,b)=>b.t-a.t)[0];
+  return new Set(t?Object.keys(t.topics).filter(k=>BY[k]&&t.topics[k][0]/t.topics[k][1]<.6):[])}
 function mix(pool,n=10){ // mostly shaky, a few you already get right
-  const due1=o=>S.q[o.id].b>=0&&S.q[o.id].due<=day();
-  const shaky=shuffle(pool.filter(o=>S.q[o.id]&&S.q[o.id].b>=0)).sort((a,b)=>due1(b)-due1(a));
-  const strong=shuffle(pool.filter(o=>S.q[o.id]&&S.q[o.id].b<0)), fresh=shuffle(pool.filter(o=>!S.q[o.id]));
+  const due1=o=>S.q[o.id].b>=0&&S.q[o.id].due<=day(), weak=weakTopics(), w=o=>weak.has(o.t)?1:0;
+  const shaky=shuffle(pool.filter(o=>S.q[o.id]&&S.q[o.id].b>=0)).sort((a,b)=>due1(b)-due1(a)||w(b)-w(a));
+  const strong=shuffle(pool.filter(o=>S.q[o.id]&&S.q[o.id].b<0)), fresh=shuffle(pool.filter(o=>!S.q[o.id])).sort((a,b)=>w(b)-w(a));
   const out=shaky.slice(0,7); out.push(...strong.slice(0,Math.min(3,n-out.length)));
   for(const src of [fresh,shaky.slice(7),strong.slice(3)]) for(const o of src){if(out.length>=n)break; if(!out.includes(o))out.push(o)}
   return shuffle(out).map(o=>o.id);
@@ -197,7 +200,7 @@ function unitPanel(ui){
 }
 function startUnit(ui){const boost=(unitRec(ui).runs[day()]||0)<2;begin(mix(UNITS[ui].topics.flatMap(t=>BY[t.id])),{kind:'unit',ui,name:'Unit review',mult:boost?2:1})}
 function startReview(){
-  const open=TOPICS.filter((t,i)=>unlocked(i)||BY[t.id].some(o=>S.q[o.id])).flatMap(t=>BY[t.id]);
+  const weak=weakTopics(), open=TOPICS.filter((t,i)=>unlocked(i)||weak.has(t.id)||BY[t.id].some(o=>S.q[o.id])).flatMap(t=>BY[t.id]);
   begin(mix(open),{kind:'review',name:'Daily mix'});
 }
 function record(id,ok){
@@ -297,6 +300,45 @@ function meter(r){
 <div class="gap"><b>${gap>0?gap+' points to your goal':gap<0?-gap+' points above your goal':'Right on your goal'}</b><span>Rough estimate</span></div>`;
   return m;
 }
+/* ---------- practice test import ---------- */
+function sheetModal(){const m=el('div','modal'),c=el('div','tall');m.append(c);m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m);return {m,c}}
+function addTest(){
+  const {m,c}=sheetModal(), prompt=window.importPrompt(TOPICS,location.origin);
+  c.append(tx('h3','','Add a practice test'),el('ol','stepsl','<li><b>Copy your results page</b><br>Press Cmd+A, then Cmd+C (screenshots or a PDF work too)</li><li><b>Send our prompt to your AI</b><br>then paste or attach your results</li><li><b>Tap the link it gives you</b><br>you check it before it saves</li>'));
+  const copy=async()=>{try{await navigator.clipboard.writeText(prompt);note.textContent='Prompt copied. Paste it into your AI, then your results.'}catch(e){box.hidden=false;box.select()}};
+  const note=tx('p','',''), box=el('textarea');box.value=prompt;box.readOnly=true;box.hidden=true;box.rows=5;
+  if(navigator.share)c.append(btn('big','Send to my AI',async()=>{try{await navigator.share({text:prompt})}catch(e){if(e.name!=='AbortError')copy()}}),btn('big ice','Copy prompt instead',copy));
+  else c.append(btn('big','Copy prompt',copy));
+  const link=el('input');link.placeholder='Link didn\'t open? Paste it here';link.setAttribute('aria-label','Paste the link from your AI');
+  link.oninput=()=>{const r=window.parseImport(link.value,TOPICS.map(t=>t.id));if(r){m.remove();testSheet(r,()=>saveTest(r))}};
+  c.append(note,box,link,btn('link','Close',()=>m.remove()));
+}
+// preview of an imported (onSave set) or already saved test
+function testSheet(r,onSave){
+  const {m,c}=sheetModal();
+  c.append(tx('h3','',r.name||'Practice test'),el('div','bigpct',`<b>${r.pct}%</b><span>goal ${GOAL/10}%</span>`));
+  const rows=Object.entries(r.topics||{}).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
+  rows.forEach(([id,[ok,n]])=>{const t=TOPICS.find(t=>t.id===id), pc=ok/n*100, row=el('div','row');
+    row.append(tx('span','',t?t.name:'Something else'),tx('span','',ok+' of '+n));
+    c.append(row,el('div','bar '+(pc<50?'low':pc<GOAL/10?'mid':'high'),`<i style="width:${Math.max(4,pc)}%"></i>`))});
+  if(onSave)c.append(tx('p','','Weak areas come up more in your reviews.'),btn('big','Save results',()=>{m.remove();onSave()}),btn('link','Cancel',()=>{window.clearImport();m.remove()}));
+  else c.append(btn('big ice','Close',()=>m.remove()));
+  m.onclick=null;
+}
+function saveTest(r){
+  const same=Object.values(S.tests).find(t=>t.name===r.name&&t.pct===r.pct&&JSON.stringify(t.topics)===JSON.stringify(r.topics));
+  if(!same){const t=Date.now();S.tests[t]={t,pct:r.pct,day:day(),name:r.name,topics:r.topics};save()}
+  window.clearImport();view='stats';render();modal(same?'Already saved':'Saved',same?'That test is already on your list.':'Your readiness score now includes it.',[['big','OK']]);
+}
+function checkImport(){
+  window.stashImport(); const h=window.pendingImport();
+  if(!h||!ME||view==='who'||view==='lesson'||document.querySelector('.modal'))return;
+  const r=window.parseImport(h,TOPICS.map(t=>t.id));
+  if(!r){window.clearImport();return modal('That link didn\'t work','Ask your AI for the link again.',[['big ice','OK']])}
+  testSheet(r,()=>saveTest(r));
+}
+window.addEventListener('hashchange',checkImport);
+
 function stats(main){
   const w=el('div','pad');main.append(w);
   const r=readiness(), p=el('div','panel');p.append(tx('small','ready-h','EXAM READINESS'));
@@ -304,8 +346,8 @@ function stats(main){
   else p.append(tx('h2','','Not enough yet'),tx('p','','Answer '+(80-r.n)+' more different questions, or log a practice test.'));
   r.doms.forEach(d=>{const row=el('div','row');row.append(tx('span','',d.name+' ('+d.w+'%)'),tx('span','',d.n?Math.round(d.pct*100)+'% right':'not started'));p.append(row,el('div','bar',`<i style="width:${d.pct*100}%"></i>`))});
   const inp=el('input');inp.id='test';inp.type='number';inp.min=0;inp.max=100;inp.inputMode='numeric';inp.placeholder='Practice test score %';inp.setAttribute('aria-label','Practice test score in percent');
-  p.append(inp,btn('big ice','Log practice test',()=>{const v=Number(inp.value);if(!(v>0&&v<=100))return inp.focus();const t=Date.now();S.tests[t]={t,pct:v,day:day()};save();render()}));
-  const ts=Object.values(S.tests).sort((a,b)=>a.t-b.t);if(ts.length)p.append(tx('p','','Logged: '+ts.map(t=>t.pct+'% ('+t.day.slice(5)+')').join(', ')));
+  p.append(btn('big','Add a practice test',addTest),tx('p','','or just type a score'),inp,btn('big ice','Log practice test',()=>{const v=Number(inp.value);if(!(v>0&&v<=100))return inp.focus();const t=Date.now();S.tests[t]={t,pct:v,day:day()};save();render()}));
+  const ts=Object.values(S.tests).sort((a,b)=>a.t-b.t);if(ts.length){p.append(tx('p','','Logged tests (tap for areas)'));ts.slice().reverse().forEach(t=>{const b=btn('opt',(t.name||'Typed score')+' · '+t.pct+'% · '+t.day.slice(5),()=>t.topics&&testSheet(t,null));p.append(b)})}
   w.append(p);
   const all=Object.keys(S.d),tot=all.reduce((a,k)=>a+S.d[k].n,0),cor=all.reduce((a,k)=>a+S.d[k].c,0);
   const q=el('div','panel');q.append(tx('b','',ME+': '+tot+' answered'+(tot?', '+Math.round(cor/tot*100)+'% right first try':'')),tx('p','',synced==='online'?'Progress is saved online.':'Progress is saved on this phone only right now.'),btn('big ice',S.mute?'Sound is off':'Sound is on',()=>{S.mute=S.mute?0:1;save();render()}),btn('link',gh?'Sign out':'Switch player',()=>{push();ME='';localStorage.removeItem('flurry-me');if(gh){location.href='/api/auth?step=logout';return}view='who';render()}));w.append(q);
@@ -443,5 +485,5 @@ function failed(){
 
 /* ---------- boot ---------- */
 if(ME)load(); else view='who';
-render();frame();connect();
+render();frame();window.stashImport();connect().then(checkImport,checkImport);
 })();

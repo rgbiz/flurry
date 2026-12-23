@@ -14,6 +14,7 @@ A snowy, game-style study app for the SnowPro Core (COF-C03) exam. A few friends
 - After each answer: why the right one is right, and why each wrong option is wrong
 - Unit reviews that unlock when you finish a unit, with up to 3 stars
 - A readiness meter with an 80% goal, which you can feed practice test scores
+- Practice test import: send our prompt and your results to your own AI, then tap its link. Only scores by topic come in, never question text
 - A weekly league with cheers, badges and a winter-gear avatar for each player
 
 ## Run your own
