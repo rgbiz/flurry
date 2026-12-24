@@ -1270,14 +1270,24 @@ area({
         },
         {
           id: 'strb0',
-          type: 'fill',
-          q: 'CREATE ___ s ON TABLE orders;',
-          answer: 'STREAM',
-          why: 'A stream tracks changes.',
+          q: 'Which object records the inserts, updates and deletes made to a table?',
+          alt: 'You need to know which rows in a table changed since your last load. What do you create?',
+          answer: 'Stream',
+          hint: 'You want something that watches a table, not something that moves or runs things.',
+          why: 'An object that keeps track of row changes on a table. You read it to get the rows that were added, changed or removed.',
           wrong: [
-            ['TASK', 'A task runs SQL; it is not created ON TABLE.'],
-            ['PIPE', 'A pipe loads files.'],
-            ['STAGE', 'A stage holds files.'],
+            [
+              'Pipe',
+              'The object Snowpipe uses to load new files into a table automatically. It brings data in, but keeps no record of changes.',
+            ],
+            [
+              'Task',
+              'A saved statement that runs on a schedule or after another task. It can act on changes, but it does not record them.',
+            ],
+            [
+              'Stage',
+              'A holding spot for files before loading or after unloading. It does not watch a table at all.',
+            ],
           ],
         },
         {
