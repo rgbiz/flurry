@@ -217,11 +217,21 @@ area({
           q: 'Which layer manages metadata such as micro-partition statistics?',
           alt: 'Where is table metadata kept and managed?',
           answer: 'Cloud services',
-          why: 'Cloud services handles metadata, optimization, security and transactions.',
+          hint: 'Think about which part plans a query before anything runs.',
+          why: "Snowflake's coordinator: logins, permissions and query planning. It keeps the metadata, like how many rows each table has.",
           wrong: [
-            ['Compute', 'Warehouses run queries and do not manage metadata.'],
-            ['Database storage', 'Storage holds the data files themselves.'],
-            ['The client driver', 'Drivers only send requests.'],
+            [
+              'Compute',
+              'Your warehouses, which run queries. They use metadata to do that work, but do not manage it.',
+            ],
+            [
+              'Database storage',
+              'Where your actual rows live, saved as compressed files. It holds the data, but does not keep track of it.',
+            ],
+            [
+              'The client driver',
+              'The connector your app uses to talk to Snowflake, like JDBC. It only sends queries in. It stores and tracks nothing about tables.',
+            ],
           ],
         },
         {
@@ -1229,11 +1239,15 @@ area({
           q: 'How is warehouse compute billed?',
           alt: 'A warehouse starts, runs 10 seconds, then suspends. What is the billing rule?',
           answer: 'Per second, 60 second minimum per start',
-          why: 'Billing is per second with a 60 second minimum each time it resumes.',
+          hint: 'You pay for time running, with a small minimum.',
+          why: 'You pay for each second the warehouse, your computing power, is running. Each time it starts, at least one minute is charged.',
           wrong: [
-            ['Per query', 'Billing follows warehouse run time, not the number of queries.'],
-            ['Per hour, rounded up', 'It is per second, not rounded to the hour.'],
-            ['Per GB scanned', 'Compute is not priced by data scanned.'],
+            [
+              'Per query',
+              'The number of queries does not set the price. One query or a hundred in the same time costs the same.',
+            ],
+            ['Per hour, rounded up', 'Snowflake does not round up to full hours. It counts seconds.'],
+            ['Per GB scanned', 'The amount of data read does not set the price. Running time and size do.'],
           ],
         },
         {
@@ -1241,11 +1255,12 @@ area({
           q: 'How many credits per hour does a Medium Gen1 standard warehouse use?',
           alt: 'XS is 1 credit an hour. What is Medium?',
           answer: '4',
-          why: 'Each size doubles: XS 1, S 2, M 4, L 8.',
+          hint: 'Start at 1 for the smallest size and double at each step.',
+          why: "A Medium warehouse costs 4 credits, Snowflake's billing unit, for each hour. Sizes go 1, 2, 4, 8.",
           wrong: [
-            ['2', '2 credits is a Small.'],
-            ['3', 'Sizes double each step, so there is no 3.'],
-            ['8', '8 credits is a Large.'],
+            ['2', 'Two credits an hour is a Small. Medium is one size up.'],
+            ['3', 'No size costs 3. Each step doubles the one before.'],
+            ['8', 'Eight credits an hour is a Large. Medium is one size down.'],
           ],
         },
         {
@@ -1253,11 +1268,15 @@ area({
           q: 'What happens to running queries when you resize a warehouse?',
           alt: 'You go from S to L mid-query. What does the running query get?',
           answer: 'It finishes on the old size',
-          why: 'New size applies to queued and new queries only.',
+          hint: 'Work already in progress is left alone.',
+          why: 'The running query keeps the computing it started with. Queries that start afterwards use the new size.',
           wrong: [
-            ['It restarts on the new size', 'Running queries are not restarted.'],
-            ['It is cancelled', 'Resizing never cancels queries.'],
-            ['It pauses until the resize ends', 'Nothing pauses; new queries just get the new size.'],
+            ['It restarts on the new size', 'A running query is not started over. It carries on as before.'],
+            ['It is cancelled', 'Changing size never stops a query.'],
+            [
+              'It pauses until the resize ends',
+              'Nothing waits for the change. Queries keep running and new ones get the new size.',
+            ],
           ],
         },
         {
@@ -1265,11 +1284,18 @@ area({
           q: 'What is lost when a warehouse suspends?',
           alt: 'Auto-suspend kicks in. Which cache is cleared?',
           answer: 'Its local disk cache',
-          why: 'The warehouse cache lives on its compute. The result cache is in cloud services.',
+          hint: "Think about what is stored on the warehouse's own machines.",
+          why: 'Data the warehouse kept close by on its own disks to answer faster. It is dropped when the warehouse stops.',
           wrong: [
-            ['The result cache', 'The result cache lives in cloud services and survives.'],
-            ['Table metadata', 'Metadata is kept by cloud services.'],
-            ['Query history', 'Query history is kept either way.'],
+            [
+              'The result cache',
+              'Saved results of past queries. They are kept outside the warehouse, so they survive a suspend.',
+            ],
+            [
+              'Table metadata',
+              'Facts about your tables, such as row counts. They are kept outside the warehouse and are not lost.',
+            ],
+            ['Query history', 'The list of past queries. It is kept whether warehouses run or not.'],
           ],
         },
         {
@@ -1277,11 +1303,18 @@ area({
           q: 'Large, slow, complex queries are spilling to disk. What helps most?',
           alt: 'A heavy sort runs out of memory on one warehouse. Best fix?',
           answer: 'Scale up to a bigger size',
-          why: 'Bigger size = more memory and compute per query.',
+          hint: 'One heavy query needs more room to work, not more company.',
+          why: 'A larger warehouse has more memory and computing for each query. The work then fits without overflowing to disk.',
           wrong: [
-            ['Add more clusters', 'More clusters help many users, not one heavy query.'],
-            ['Lower auto-suspend', 'Auto-suspend only affects idle time.'],
-            ['Add a resource monitor', 'A resource monitor controls credits, not speed.'],
+            [
+              'Add more clusters',
+              'Extra copies of the warehouse serve more people at once. One heavy query still runs on just one of them.',
+            ],
+            [
+              'Lower auto-suspend',
+              'This is how soon an idle warehouse stops. It changes nothing while a query runs.',
+            ],
+            ['Add a resource monitor', 'A limit on credit spending. It does not make any query faster.'],
           ],
         },
         {
@@ -1289,11 +1322,15 @@ area({
           q: 'Which operation can usually run without a running warehouse?',
           alt: 'Your warehouse is suspended and stays that way. Which can still be answered?',
           answer: 'SELECT COUNT(*) on a table',
-          why: 'Row counts come from metadata in cloud services.',
+          hint: 'Some answers are already written down by Snowflake.',
+          why: 'Counting all rows in a table. Snowflake already keeps that number, so no computing power is needed.',
           wrong: [
-            ['A join of two large tables', 'A join of big tables needs compute.'],
-            ['An UPDATE', 'UPDATE needs compute.'],
-            ['COPY INTO a table', 'COPY needs a warehouse.'],
+            [
+              'A join of two large tables',
+              'Matching rows between two big tables is real work. A warehouse must do it.',
+            ],
+            ['An UPDATE', 'Changing rows means writing new data. A warehouse must do it.'],
+            ['COPY INTO a table', 'Loading files into a table is real work. A warehouse must do it.'],
           ],
         },
         {
@@ -1301,10 +1338,17 @@ area({
           q: 'Which TWO settings let a warehouse stop and start by itself?',
           alt: 'Pick the TWO parameters that control automatic pausing and waking.',
           answer: ['AUTO_SUSPEND', 'AUTO_RESUME'],
-          why: 'AUTO_SUSPEND stops after idle time. AUTO_RESUME wakes on a new query.',
+          hint: 'The names start with the same word.',
+          why: 'One stops the warehouse after it sits idle. The other starts it again when a query arrives.',
           wrong: [
-            ['SCALING_POLICY', 'Scaling policy decides when extra clusters start.'],
-            ['MAX_CONCURRENCY_LEVEL', 'That caps how many queries run at once.'],
+            [
+              'SCALING_POLICY',
+              'This decides when extra copies of a busy warehouse start. It does not stop or start the warehouse itself.',
+            ],
+            [
+              'MAX_CONCURRENCY_LEVEL',
+              'This caps how many queries run at the same time. It has nothing to do with stopping.',
+            ],
           ],
         },
         {
@@ -1312,11 +1356,12 @@ area({
           q: 'What unit is AUTO_SUSPEND set in?',
           alt: 'AUTO_SUSPEND = 300 means what?',
           answer: 'Seconds',
-          why: '300 means five minutes.',
+          hint: 'It is the same unit used for the billing minimum.',
+          why: 'The number you set is how many seconds of idle time pass before the warehouse stops. 300 means five minutes.',
           wrong: [
-            ['Minutes', 'The value is not minutes; 5 would mean five seconds.'],
-            ['Milliseconds', 'It is not milliseconds.'],
-            ['Credits', 'Credits measure cost, not time.'],
+            ['Minutes', 'The number is not read as minutes. Typing 5 would mean five seconds.'],
+            ['Milliseconds', 'The number is not read as thousandths of a second.'],
+            ['Credits', 'Credits measure what you pay. The setting measures waiting time.'],
           ],
         },
         {
@@ -1324,11 +1369,21 @@ area({
           q: 'Which warehouse type is meant for memory-heavy work such as ML training?',
           alt: 'Training a model in Snowpark runs out of memory. Which warehouse type?',
           answer: 'Snowpark-optimized',
-          why: 'Snowpark-optimized warehouses give much more memory per node.',
+          hint: 'Look for the type named after running your own code.',
+          why: 'A warehouse type with much more memory per machine. It suits heavy work such as training machine learning models.',
           wrong: [
-            ['Economy', 'Economy is a scaling policy, not a warehouse type.'],
-            ['Multi-cluster', 'Multi-cluster is for many users at once.'],
-            ['Serverless', 'Serverless is compute Snowflake runs for services, not a warehouse type.'],
+            [
+              'Economy',
+              'This is a rule for when to start extra clusters and save money. It is not a warehouse type.',
+            ],
+            [
+              'Multi-cluster',
+              'Several copies of a warehouse to serve many users. It adds no memory to each one.',
+            ],
+            [
+              'Serverless',
+              'Computing that Snowflake runs for its own services. You do not choose it as a warehouse type.',
+            ],
           ],
         },
         {
@@ -1336,14 +1391,18 @@ area({
           q: 'Why give ETL and BI dashboards separate warehouses?',
           alt: 'Dashboards slow down whenever loads run. Why does a second warehouse fix it?',
           answer: 'They stop competing for the same compute',
-          why: 'Warehouses are isolated but read the same data.',
+          hint: 'Think about what two groups would otherwise be fighting over.',
+          why: 'Each job gets its own computing power, so a heavy load does not slow the dashboards. Both still read the same data.',
           wrong: [
             [
               'They share one result cache faster',
-              'Sharing the result cache is not the point of splitting them.',
+              'Splitting warehouses is not done to share saved results. It is done to keep the jobs apart.',
             ],
-            ['Storage gets cheaper', 'Storage cost does not change.'],
-            ['Queries no longer need privileges', 'Privileges are always required.'],
+            ['Storage gets cheaper', 'The data is stored once either way. The storage bill does not change.'],
+            [
+              'Queries no longer need privileges',
+              'Permissions work the same with one warehouse or two. You still need them.',
+            ],
           ],
         },
         {
@@ -1351,11 +1410,12 @@ area({
           q: 'What is a Gen2 standard warehouse?',
           alt: "Snowflake's newer generation of standard warehouses mainly offers what?",
           answer: 'Faster hardware and software for analytics and DML',
-          why: 'Gen2 speeds up scans and delete, update and merge work.',
+          hint: 'The "2" means a newer generation.',
+          why: 'A newer generation of the standard warehouse on faster hardware and software. It speeds up reading data and changing rows.',
           wrong: [
-            ['Unlimited free concurrency', 'Gen2 does not give unlimited or free concurrency.'],
-            ['A GPU for every query', 'It does not put a GPU on every query.'],
-            ['Storage inside the warehouse', 'Warehouses do not hold your table storage.'],
+            ['Unlimited free concurrency', 'It does not remove limits or make running many queries free.'],
+            ['A GPU for every query', 'Snowflake does not promise a graphics chip for every query here.'],
+            ['Storage inside the warehouse', 'Your table data is stored separately from all warehouses.'],
           ],
         },
         {
@@ -1363,11 +1423,12 @@ area({
           q: 'Which Gen1 standard warehouse size uses 1 credit per hour?',
           alt: 'On Gen1 standard warehouses, which size costs 1 credit per hour?',
           answer: 'X-Small',
-          why: 'Each size up doubles the credits per hour.',
+          hint: 'Think about where the doubling starts.',
+          why: 'The smallest warehouse, at 1 credit for each hour. Every size up doubles that.',
           wrong: [
-            ['Small', 'Small uses 2.'],
-            ['Medium', 'Medium uses 4.'],
-            ['Large', 'Large uses 8.'],
+            ['Small', 'A Small costs 2 credits an hour. It is one step above the smallest.'],
+            ['Medium', 'A Medium costs 4 credits an hour.'],
+            ['Large', 'A Large costs 8 credits an hour.'],
           ],
         },
         {
@@ -1375,11 +1436,15 @@ area({
           q: 'You move from a Small to a Large Gen1 warehouse. Credits per hour become how many times higher?',
           alt: 'Small to Large multiplies the hourly rate by what?',
           answer: '4 times',
-          why: 'Small is 2 credits, Medium 4, Large 8.',
+          hint: 'Count the size steps and double for each one.',
+          why: 'Small is 2 credits an hour and Large is 8. That is two doublings, so four times as much.',
           wrong: [
-            ['2 times', 'That is one size step; this is two.'],
-            ['3 times', 'Rates double at each step.'],
-            ['8 times', '8 is the credits per hour for Large, not the multiple.'],
+            ['2 times', 'Doubling once takes you from Small to Medium only. Large is one step further.'],
+            ['3 times', 'Costs double at each step, so they never go up three times.'],
+            [
+              '8 times',
+              'Eight is what a Large costs each hour. Compared with a Small it is not eight times.',
+            ],
           ],
         },
         {
@@ -1387,11 +1452,12 @@ area({
           q: 'A suspended warehouse resumes, runs for 20 seconds and suspends. How much is billed?',
           alt: 'What is billed for a 20-second run after a resume?',
           answer: '60 seconds',
-          why: 'Per-second billing has a 60-second minimum per start.',
+          hint: 'There is a minimum charge every time it starts.',
+          why: 'Each start is charged for at least one minute. A 20 second run is billed as a full minute.',
           wrong: [
-            ['20 seconds', 'There is a one-minute minimum on each start.'],
-            ['One hour', 'Billing is per second after the first minute.'],
-            ['Nothing', 'Running warehouses always bill.'],
+            ['20 seconds', 'The actual running time was 20 seconds, but the minimum charge is higher.'],
+            ['One hour', 'There is no full-hour charge. After the first minute you pay by the second.'],
+            ['Nothing', 'A warehouse that runs is always charged for.'],
           ],
         },
         {
@@ -1399,11 +1465,18 @@ area({
           q: 'Which statement changes a warehouse size?',
           alt: 'How do you resize warehouse wh in SQL?',
           answer: "ALTER WAREHOUSE wh SET WAREHOUSE_SIZE = 'LARGE'",
-          why: 'ALTER WAREHOUSE changes size, even while it is running.',
+          hint: 'You are changing an object that already exists.',
+          why: "The command that changes a warehouse's settings, including its size. It works even while the warehouse is running.",
           wrong: [
-            ["ALTER SESSION SET WAREHOUSE_SIZE = 'LARGE'", 'Size belongs to the warehouse, not the session.'],
-            ["UPDATE WAREHOUSE wh SIZE 'LARGE'", 'UPDATE changes table rows.'],
-            ['GRANT LARGE ON WAREHOUSE wh', 'GRANT gives privileges.'],
+            [
+              "ALTER SESSION SET WAREHOUSE_SIZE = 'LARGE'",
+              'This changes settings for your own sign-in period. Size is a setting of the warehouse.',
+            ],
+            [
+              "UPDATE WAREHOUSE wh SIZE 'LARGE'",
+              'This wording changes rows in a table. It cannot change a warehouse.',
+            ],
+            ['GRANT LARGE ON WAREHOUSE wh', 'This wording gives permissions. It cannot change a size.'],
           ],
         },
         {
@@ -1411,11 +1484,15 @@ area({
           q: 'Which user property sets the warehouse a session starts with?',
           alt: 'How do you give a user a starting warehouse?',
           answer: 'DEFAULT_WAREHOUSE',
-          why: 'Users also have a default role and namespace.',
+          hint: 'The name says it is the one you get without choosing.',
+          why: 'A setting on a user that picks which warehouse a new session starts with. The user can still switch.',
           wrong: [
-            ['NETWORK_POLICY', 'It restricts where logins come from.'],
-            ['RESOURCE_MONITOR', 'It limits credits.'],
-            ['QUERY_TAG', 'It labels queries.'],
+            [
+              'NETWORK_POLICY',
+              'A rule about which internet addresses a user may sign in from. It picks no warehouse.',
+            ],
+            ['RESOURCE_MONITOR', 'A limit on how many credits warehouses may use. It picks no warehouse.'],
+            ['QUERY_TAG', 'A label added to queries to help track them. It picks no warehouse.'],
           ],
         },
         {
@@ -1423,11 +1500,18 @@ area({
           q: 'A warehouse gets occasional ad-hoc queries. Which auto-suspend setting saves money?',
           alt: 'For a rarely used warehouse, how should auto-suspend be set?',
           answer: 'A short value, such as 60 seconds',
-          why: 'Short auto-suspend stops paying for idle compute, at the cost of the local cache.',
+          hint: 'Idle time costs money. How long should it be allowed?',
+          why: 'The warehouse stops soon after the work is done, so you pay for little idle time. The trade-off is losing its nearby data.',
           wrong: [
-            ['Never suspend', 'It would bill while idle.'],
-            ['24 hours', 'Idle time would be billed all day.'],
-            ['It does not matter', 'Idle running time costs credits.'],
+            [
+              'Never suspend',
+              'A warehouse that never stops is charged all day and night, even with nothing to do.',
+            ],
+            ['24 hours', 'Waiting a full day before stopping means paying for almost all of that idle day.'],
+            [
+              'It does not matter',
+              'It matters a lot, because an idle running warehouse still costs credits.',
+            ],
           ],
         },
         {
@@ -1435,11 +1519,15 @@ area({
           q: 'What does scaling up a warehouse mean?',
           alt: 'Which change is “scaling up”?',
           answer: 'Using a larger size',
-          why: 'Scale up for heavy queries, scale out for many queries at once.',
+          hint: 'Compare scaling up with scaling out.',
+          why: 'Choosing a bigger warehouse, which gives each query more computing. It helps heavy queries.',
           wrong: [
-            ['Adding clusters', 'That is scaling out.'],
-            ['Creating a second warehouse', 'That separates workloads.'],
-            ['Adding storage', 'Storage grows by itself.'],
+            ['Adding clusters', 'Adding copies of the warehouse to serve more people is called scaling out.'],
+            [
+              'Creating a second warehouse',
+              'A second warehouse keeps jobs apart. It does not make either one bigger.',
+            ],
+            ['Adding storage', 'Storage is separate and grows on its own. Scaling up is about computing.'],
           ],
         },
         {
@@ -1447,11 +1535,15 @@ area({
           q: 'What does INITIALLY_SUSPENDED = TRUE do when creating a warehouse?',
           alt: 'How do you create a warehouse without starting it?',
           answer: 'It is created without starting',
-          why: 'No credits are used until it first resumes.',
+          hint: 'The words say what state it starts in.',
+          why: 'The warehouse is set up but left stopped. You pay nothing until it first starts.',
           wrong: [
-            ['It suspends after its first query', 'Auto-suspend controls that.'],
-            ['It can never be resumed', 'It can be resumed normally.'],
-            ['It suspends other warehouses', 'It affects only the new one.'],
+            [
+              'It suspends after its first query',
+              'Stopping after queries is controlled by the idle time setting, not this one.',
+            ],
+            ['It can never be resumed', 'It can be started like any other warehouse.'],
+            ['It suspends other warehouses', 'The setting only applies to the warehouse being created.'],
           ],
         },
         {
@@ -1459,11 +1551,18 @@ area({
           q: 'Which setting limits how many statements one warehouse cluster runs at once?',
           alt: 'What controls concurrency per cluster?',
           answer: 'MAX_CONCURRENCY_LEVEL',
-          why: 'Beyond the level, statements queue or a new cluster starts.',
+          hint: 'The setting name mentions running things at the same time.',
+          why: 'A cap on how many statements one copy of the warehouse runs at once. Extra ones wait in line or go to another copy.',
           wrong: [
-            ['STATEMENT_TIMEOUT_IN_SECONDS', 'It cancels long-running statements.'],
-            ['MAX_CLUSTER_COUNT', 'It limits the number of clusters.'],
-            ['AUTO_SUSPEND', 'It stops idle warehouses.'],
+            [
+              'STATEMENT_TIMEOUT_IN_SECONDS',
+              'It cancels a statement that has run too long. It does not limit how many run together.',
+            ],
+            [
+              'MAX_CLUSTER_COUNT',
+              'It limits how many copies of the warehouse can start. It is not about one copy.',
+            ],
+            ['AUTO_SUSPEND', 'It stops a warehouse that has been idle. It does not limit running work.'],
           ],
         },
         {
@@ -1471,11 +1570,12 @@ area({
           q: 'Which privilege lets a role suspend and resume a warehouse?',
           alt: 'To start and stop a warehouse, a role needs what?',
           answer: 'OPERATE',
-          why: 'OPERATE controls state; MODIFY changes settings such as size.',
+          hint: 'Think of the permission for turning something on and off.',
+          why: 'The permission to start, stop and resume a warehouse. Changing its size needs a different permission.',
           wrong: [
-            ['USAGE', 'It lets the role run queries on it.'],
-            ['MONITOR', 'It lets the role view activity.'],
-            ['SELECT', 'SELECT applies to tables and views.'],
+            ['USAGE', 'Lets a role run queries on the warehouse. It does not let them suspend it.'],
+            ['MONITOR', 'Lets a role watch what the warehouse is doing. It does not let them control it.'],
+            ['SELECT', 'Lets a role read tables and views. It does not apply to warehouses.'],
           ],
         },
         {
@@ -1483,11 +1583,12 @@ area({
           type: 'fill',
           q: 'ALTER WAREHOUSE wh SET AUTO_SUSPEND = ___;  -- 5 minutes',
           answer: '300',
-          why: 'AUTO_SUSPEND is in seconds.',
+          hint: 'Turn five minutes into the unit this setting uses.',
+          why: 'The setting counts seconds, and five minutes is 300 of them. The warehouse stops after that much idle time.',
           wrong: [
-            ['5', '5 would be five seconds.'],
-            ['3000', '3000 seconds is 50 minutes.'],
-            ['0.5', 'It takes whole seconds, not a fraction.'],
+            ['5', 'Five would mean five seconds, not five minutes.'],
+            ['3000', '3000 seconds is 50 minutes, ten times too long.'],
+            ['0.5', 'The setting counts whole seconds, so a fraction is not accepted.'],
           ],
         },
         {
@@ -1495,11 +1596,12 @@ area({
           type: 'fill',
           q: "ALTER WAREHOUSE wh SET WAREHOUSE_SIZE = '___';  -- 4 credits/hr",
           answer: 'MEDIUM',
-          why: 'Medium is 4 credits an hour.',
+          hint: 'Sizes go 1, 2, 4, 8 credits an hour.',
+          why: 'The third size up from the smallest. It costs 4 credits for each hour it runs.',
           wrong: [
-            ['SMALL', 'Small is 2 credits an hour.'],
-            ['LARGE', 'Large is 8 credits an hour.'],
-            ['XSMALL', 'X-Small is 1 credit an hour.'],
+            ['SMALL', 'A Small costs 2 credits an hour, half of what is asked.'],
+            ['LARGE', 'A Large costs 8 credits an hour, double what is asked.'],
+            ['XSMALL', 'The smallest size costs 1 credit an hour.'],
           ],
         },
         {
@@ -1513,17 +1615,19 @@ area({
             'Idle time passes',
             'Warehouse auto-suspends',
           ],
-          why: 'Resume on demand, suspend when idle.',
+          hint: 'The warehouse cannot run a query while it is stopped.',
+          why: 'A query arrives and wakes the warehouse, the query runs, then after some quiet time the warehouse stops again.',
         },
         {
           id: 'whp0',
           type: 'picture',
           q: 'One huge query is slow. Tap the fix.',
           answer: D.big,
-          why: 'A bigger warehouse gives one query more power.',
+          hint: 'One query, not a crowd.',
+          why: 'A bigger warehouse gives a single query more computing and memory. That is what one huge query needs.',
           wrong: [
-            [D.many, 'Extra clusters help many queries, not one huge one.'],
-            [D.off, 'A suspended warehouse does nothing for a slow query.'],
+            [D.many, 'Extra copies let more queries run side by side. One query does not get faster.'],
+            [D.off, 'A stopped warehouse does no work, so it cannot speed anything up.'],
           ],
         },
         {
@@ -1536,7 +1640,8 @@ area({
             'Billing is per second.',
             'Each start is billed for at least 60 seconds.',
           ],
-          why: 'Each size up doubles the credits.',
+          hint: 'Check how the price changes from one size to the next.',
+          why: 'Each size up doubles the credits per hour. It does not add just one.',
         },
         {
           id: 'wh-spot1',
@@ -1548,7 +1653,8 @@ area({
             'A suspended warehouse uses no credits.',
             'AUTO_SUSPEND is set in seconds.',
           ],
-          why: 'The new size applies to queued and new queries only.',
+          hint: 'What happens to a query that is already running when you change size?',
+          why: 'A query already running finishes on the old size. Only later queries use the new one.',
         },
         {
           id: 'wh-spot2',
@@ -1560,7 +1666,8 @@ area({
             'Warehouses read the same data but run separately.',
             'A bigger warehouse gives a query more memory.',
           ],
-          why: 'The cache lives on the compute, so suspending drops it.',
+          hint: 'Where is the nearby data kept, and what happens to that place?',
+          why: "The data kept close by lives on the warehouse's machines. Stopping the warehouse drops it.",
         },
       ],
     },
@@ -1574,11 +1681,18 @@ area({
           q: 'Many users are queuing at 9am. What helps most?',
           alt: 'Simple queries wait in line because of too many users. Best fix?',
           answer: 'Multi-cluster warehouse',
-          why: 'Scale out for concurrency, up for complex queries.',
+          hint: 'The problem is a crowd, not a hard query.',
+          why: 'A warehouse that can start extra copies of itself when queries line up. More people get served at the same time.',
           wrong: [
-            ['A bigger warehouse size', 'A bigger size speeds each query but is a poor fix for a queue.'],
-            ['A shorter auto-suspend', 'Auto-suspend only saves credits when idle.'],
-            ['A transient table', 'A transient table is about storage, not queuing.'],
+            [
+              'A bigger warehouse size',
+              'A bigger size makes each query faster, but it is a weak fix for a long line.',
+            ],
+            ['A shorter auto-suspend', 'This only changes how soon an idle warehouse stops. The line stays.'],
+            [
+              'A transient table',
+              'A kind of table with less backup protection. It has nothing to do with waiting queries.',
+            ],
           ],
         },
         {
@@ -1586,11 +1700,15 @@ area({
           q: 'Which edition is the minimum for multi-cluster warehouses?',
           alt: 'A Standard edition customer wants auto-scaling clusters. What do they need at least?',
           answer: 'Enterprise',
-          why: 'Multi-cluster is Enterprise and above.',
+          hint: 'It is one step above the entry edition.',
+          why: 'The middle edition. It is the lowest one where a warehouse can start extra copies of itself.',
           wrong: [
-            ['Standard is enough', 'Standard Edition has no multi-cluster warehouses.'],
-            ['Business Critical', 'It includes them, but it is not the minimum.'],
-            ['Virtual Private Snowflake', 'It includes them, but it is not the minimum.'],
+            ['Standard is enough', 'The entry edition does not offer extra copies of a warehouse.'],
+            ['Business Critical', 'It does include this, but a cheaper edition already does.'],
+            [
+              'Virtual Private Snowflake',
+              'It does include this, but it is far above the lowest edition needed.',
+            ],
           ],
         },
         {
@@ -1598,14 +1716,18 @@ area({
           q: 'What happens when MIN and MAX cluster counts are equal (and above 1)?',
           alt: 'MIN_CLUSTER_COUNT = MAX_CLUSTER_COUNT = 3. What mode is this?',
           answer: 'Maximized: all clusters run when it is on',
-          why: 'Equal min and max means Maximized mode.',
+          hint: 'If the lowest and highest numbers match, is there anything to adjust?',
+          why: 'All the copies run whenever the warehouse is on. This is called Maximized mode.',
           wrong: [
             [
               'Auto-scale: clusters start as needed',
-              'Auto-scale needs the minimum to be lower than the maximum.',
+              'Copies only come and go when the lowest number is below the highest. Here they match.',
             ],
-            ['Economy mode', 'Economy is a policy used only when auto-scaling.'],
-            ['The statement fails', 'Equal values are valid.'],
+            [
+              'Economy mode',
+              'This is a money-saving rule for adding copies. With matching numbers there is nothing to add.',
+            ],
+            ['The statement fails', 'Matching numbers are allowed, so nothing fails.'],
           ],
         },
         {
@@ -1613,11 +1735,15 @@ area({
           q: 'Which scaling policy starts a new cluster as soon as queries queue?',
           alt: 'You want the least queuing and accept more credits. Which policy?',
           answer: 'Standard',
-          why: 'Standard favors performance. Economy waits to save credits.',
+          hint: 'Which policy cares about speed more than saving credits?',
+          why: 'The policy that adds a copy as soon as queries start waiting. It favors speed over cost.',
           wrong: [
-            ['Economy', 'Economy waits until there is enough work.'],
-            ['Maximized', 'Maximized is a mode where every cluster already runs.'],
-            ['Spot', 'There is no Spot policy.'],
+            [
+              'Economy',
+              'This policy waits until there is enough work to keep a new copy busy. It saves credits.',
+            ],
+            ['Maximized', 'This is a mode where all copies already run. It is not a policy for adding them.'],
+            ['Spot', 'Snowflake has no policy with this name.'],
           ],
         },
         {
@@ -1625,11 +1751,18 @@ area({
           q: 'When does the Economy policy start another cluster?',
           alt: 'Under Economy, what must be true before a cluster is added?',
           answer: 'Enough queued work to keep it busy about 6 minutes',
-          why: 'Economy adds a cluster only if it would stay busy for at least 6 minutes.',
+          hint: 'The money-saving policy wants proof the new copy would stay busy.',
+          why: 'It adds a copy only when there is enough waiting work to keep it busy for about 6 minutes.',
           wrong: [
-            ['As soon as one query queues', 'Reacting to one queued query is the Standard policy.'],
-            ['When the warehouse is 50% busy', 'There is no busy-percentage rule.'],
-            ['Only when you run ALTER', 'Auto-scale adds clusters on its own.'],
+            [
+              'As soon as one query queues',
+              'Reacting to the first waiting query is what the Standard policy does.',
+            ],
+            [
+              'When the warehouse is 50% busy',
+              'The decision is not based on how full the warehouse is as a percentage.',
+            ],
+            ['Only when you run ALTER', 'Copies are added automatically. You do not have to run a command.'],
           ],
         },
         {
@@ -1637,11 +1770,12 @@ area({
           q: 'A 3-cluster Medium warehouse has all clusters running for an hour. Credits used?',
           alt: 'Medium is 4 credits an hour. Three clusters for one hour costs?',
           answer: '12',
-          why: 'Credits = size rate x running clusters.',
+          hint: 'Find the cost of one, then count how many are running.',
+          why: 'A Medium costs 4 credits an hour and three are running, so 3 times 4 is 12.',
           wrong: [
-            ['4', 'That is one cluster only.'],
-            ['8', 'That is two clusters.'],
-            ['16', 'That would be four clusters.'],
+            ['4', 'This is the cost of one copy for an hour. Three were running.'],
+            ['8', 'This is the cost of two copies. Three were running.'],
+            ['16', 'This would be four copies. The warehouse only had three.'],
           ],
         },
         {
@@ -1649,11 +1783,15 @@ area({
           q: 'What does a resource monitor do?',
           alt: 'Finance wants warehouses to stop at a credit limit. What do you set up?',
           answer: 'Tracks credits and can notify or suspend',
-          why: 'Resource monitors watch warehouse credits and act at thresholds.',
+          hint: 'The name says it watches. What does it watch?',
+          why: 'A tool that counts credits used by warehouses. At limits you set, it can warn you or stop them.',
           wrong: [
-            ['Speeds up queued queries', 'A monitor never speeds up queries.'],
-            ['Encrypts warehouse cache', 'Cache encryption is automatic.'],
-            ['Resizes warehouses automatically', 'A monitor never resizes anything.'],
+            ['Speeds up queued queries', 'It only watches spending. It does not make any query faster.'],
+            [
+              'Encrypts warehouse cache',
+              'Data kept by a warehouse is protected automatically. A monitor does not do that.',
+            ],
+            ['Resizes warehouses automatically', "A monitor never changes a warehouse's size."],
           ],
         },
         {
@@ -1661,11 +1799,12 @@ area({
           q: 'Which role can create a resource monitor by default?',
           alt: 'Who is allowed to create resource monitors out of the box?',
           answer: 'ACCOUNTADMIN',
-          why: 'Only ACCOUNTADMIN creates them.',
+          hint: 'Spending limits are left to the top role.',
+          why: 'The top administrator role in an account. By default only it can create a spending monitor.',
           wrong: [
-            ['SYSADMIN', 'SYSADMIN cannot create monitors by default.'],
-            ['USERADMIN', 'USERADMIN manages users and roles.'],
-            ['PUBLIC', 'PUBLIC has very little by default.'],
+            ['SYSADMIN', 'This role creates warehouses and databases, but not spending monitors.'],
+            ['USERADMIN', 'This role manages users and roles. Spending limits are not its job.'],
+            ['PUBLIC', 'The role everyone has. It has very little power.'],
           ],
         },
         {
@@ -1673,11 +1812,21 @@ area({
           q: 'Which parameter cancels a query that runs too long?',
           alt: 'Runaway queries burn credits for hours. Which parameter caps run time?',
           answer: 'STATEMENT_TIMEOUT_IN_SECONDS',
-          why: 'The statement timeout caps execution. The queued timeout caps waiting in line.',
+          hint: 'You want a time limit on running, not on waiting.',
+          why: 'A time limit, in seconds, on how long one statement may run. Anything longer is cancelled.',
           wrong: [
-            ['AUTO_SUSPEND', 'AUTO_SUSPEND is about an idle warehouse.'],
-            ['STATEMENT_QUEUED_TIMEOUT_IN_SECONDS', 'That limits time waiting in the queue, not running.'],
-            ['DATA_RETENTION_TIME_IN_DAYS', 'That is the Time Travel setting.'],
+            [
+              'AUTO_SUSPEND',
+              'This is about how long an idle warehouse waits before stopping. It cancels nothing.',
+            ],
+            [
+              'STATEMENT_QUEUED_TIMEOUT_IN_SECONDS',
+              'This limits how long a statement may wait in line. It does not limit running time.',
+            ],
+            [
+              'DATA_RETENTION_TIME_IN_DAYS',
+              'This is how long old data is kept so you can look back. It is not about queries.',
+            ],
           ],
         },
         {
@@ -1685,11 +1834,18 @@ area({
           q: 'What does Query Acceleration Service help with most?',
           alt: 'Occasional huge scans with selective filters slow a warehouse. What can offload part of them?',
           answer: 'Large outlier scans',
-          why: 'QAS adds serverless compute for big scan-heavy queries.',
+          hint: 'Think about one query that reads far more than the others.',
+          why: 'Extra computing Snowflake lends to a big query that reads lots of data. It helps the unusually large ones.',
           wrong: [
-            ['Many tiny lookups waiting in queue', 'A queue of small lookups calls for more clusters.'],
-            ['Slow dashboard logins', 'Login speed is unrelated.'],
-            ['Loading files with errors', 'Load errors are handled with ON_ERROR.'],
+            [
+              'Many tiny lookups waiting in queue',
+              'Many small queries waiting in line call for more copies of the warehouse instead.',
+            ],
+            ['Slow dashboard logins', 'Signing in has nothing to do with query computing.'],
+            [
+              'Loading files with errors',
+              'Bad rows during loading are handled by load settings, not by extra computing.',
+            ],
           ],
         },
         {
@@ -1697,11 +1853,12 @@ area({
           q: 'Which TWO actions can a resource monitor take? Choose TWO.',
           alt: 'Pick TWO things a resource monitor can do at a threshold. Choose TWO.',
           answer: ['Send a notification', 'Suspend the warehouse'],
-          why: 'Actions are notify, suspend, or suspend immediately.',
+          hint: 'A monitor can warn or stop. It cannot rebuild anything.',
+          why: 'It can tell people a limit was reached, and it can stop the warehouse. Those are its two kinds of action.',
           wrong: [
-            ['Resize the warehouse', 'Monitors never change size.'],
-            ['Drop the warehouse', 'Monitors never delete objects.'],
-            ['Move queries to another warehouse', 'There is no such action.'],
+            ['Resize the warehouse', "A monitor never changes a warehouse's size."],
+            ['Drop the warehouse', 'A monitor never deletes anything.'],
+            ['Move queries to another warehouse', 'Snowflake has no action that moves queries elsewhere.'],
           ],
         },
         {
@@ -1709,11 +1866,15 @@ area({
           q: 'Which usage can a resource monitor NOT limit?',
           alt: 'Resource monitors do not control which of these?',
           answer: 'Serverless features such as Snowpipe',
-          why: 'Use budgets to watch serverless spending.',
+          hint: 'Monitors only watch one kind of computing.',
+          why: 'Services Snowflake runs for you without a warehouse, such as automatic loading. Monitors cannot limit them, so use budgets.',
           wrong: [
-            ['A single warehouse', 'Monitors can be set per warehouse.'],
-            ['All warehouses in the account', 'An account-level monitor does that.'],
-            ['A group of warehouses', 'One monitor can cover several.'],
+            ['A single warehouse', 'A monitor can be attached to one warehouse and limit it.'],
+            [
+              'All warehouses in the account',
+              'A monitor can be set for the whole account and cover every warehouse.',
+            ],
+            ['A group of warehouses', 'One monitor can be shared by several warehouses.'],
           ],
         },
         {
@@ -1721,11 +1882,15 @@ area({
           q: 'When does a multi-cluster warehouse run in auto-scale mode?',
           alt: 'Which settings give auto-scaling?',
           answer: 'MIN_CLUSTER_COUNT is lower than MAX_CLUSTER_COUNT',
-          why: 'Clusters start and stop between the minimum and maximum.',
+          hint: 'Copies can only come and go if there is a range.',
+          why: 'The warehouse can start and stop copies between the lowest and highest numbers. That needs the lowest to be smaller.',
           wrong: [
-            ['Both counts are equal', 'That is maximized mode.'],
-            ['AUTO_SUSPEND is 0', 'That only disables suspending.'],
-            ['The size is X-Large or bigger', 'Size does not decide the mode.'],
+            ['Both counts are equal', 'With matching numbers all copies run, which is Maximized mode.'],
+            [
+              'AUTO_SUSPEND is 0',
+              'This setting is about never stopping when idle. It does not decide the mode.',
+            ],
+            ['The size is X-Large or bigger', 'The warehouse size does not decide how copies are managed.'],
           ],
         },
         {
@@ -1733,11 +1898,18 @@ area({
           q: 'Which parameter cancels statements that wait in the queue too long?',
           alt: 'How do you limit time spent queued?',
           answer: 'STATEMENT_QUEUED_TIMEOUT_IN_SECONDS',
-          why: 'Queued statements past the limit are cancelled.',
+          hint: 'You want a time limit on waiting in line.',
+          why: 'A time limit, in seconds, on how long a statement may wait to start. Past it, the statement is cancelled.',
           wrong: [
-            ['STATEMENT_TIMEOUT_IN_SECONDS', 'It limits how long a statement runs.'],
-            ['AUTO_SUSPEND', 'It suspends idle warehouses.'],
-            ['MAX_CONCURRENCY_LEVEL', 'It limits statements running at once.'],
+            [
+              'STATEMENT_TIMEOUT_IN_SECONDS',
+              'This limits how long a statement may run once it starts, not how long it waits.',
+            ],
+            ['AUTO_SUSPEND', 'This stops an idle warehouse. It cancels no statements.'],
+            [
+              'MAX_CONCURRENCY_LEVEL',
+              'This caps how many statements run at once. It does not cancel the waiting ones.',
+            ],
           ],
         },
         {
@@ -1745,11 +1917,15 @@ area({
           q: 'Which setting caps the extra compute used by Query Acceleration Service?',
           alt: 'How do you limit QAS resources?',
           answer: 'QUERY_ACCELERATION_MAX_SCALE_FACTOR',
-          why: 'The scale factor is a multiple of the warehouse size.',
+          hint: "The setting name includes the feature's own name.",
+          why: 'A limit on how much extra computing the speed-up service may borrow, counted as a multiple of the warehouse size.',
           wrong: [
-            ['MAX_CLUSTER_COUNT', 'It limits clusters for concurrency.'],
-            ['MAX_CONCURRENCY_LEVEL', 'It limits statements per cluster.'],
-            ['WAREHOUSE_SIZE', 'It sets the base warehouse size.'],
+            [
+              'MAX_CLUSTER_COUNT',
+              'This limits copies of the warehouse for busy periods. It is a different feature.',
+            ],
+            ['MAX_CONCURRENCY_LEVEL', 'This caps how many statements one copy runs at once.'],
+            ['WAREHOUSE_SIZE', "This sets the warehouse's own size, not the borrowed extra."],
           ],
         },
         {
@@ -1757,11 +1933,18 @@ area({
           q: 'What is the trade-off of the Economy scaling policy?',
           alt: 'Choosing Economy means what?',
           answer: 'Fewer credits, but queries may wait longer',
-          why: 'Economy favors keeping clusters busy over starting new ones.',
+          hint: 'Saving money usually means someone waits.',
+          why: 'Snowflake waits longer before adding a copy, which saves credits. The cost is that some queries wait in line.',
           wrong: [
-            ['Faster queries at higher cost', 'That is closer to Standard.'],
-            ['No queuing ever', 'It allows more queuing.'],
-            ['It only works on Standard edition', 'Multi-cluster needs Enterprise or higher.'],
+            [
+              'Faster queries at higher cost',
+              'Faster results at a higher price describes the Standard policy.',
+            ],
+            ['No queuing ever', 'Waiting can happen more often with this policy, not never.'],
+            [
+              'It only works on Standard edition',
+              'Extra copies need Enterprise edition or higher, so this is not a Standard feature.',
+            ],
           ],
         },
         {
@@ -1769,11 +1952,15 @@ area({
           type: 'fill',
           q: 'CREATE WAREHOUSE w MIN_CLUSTER_COUNT=1 ___=4;',
           answer: 'MAX_CLUSTER_COUNT',
-          why: 'Min below max means auto-scale.',
+          hint: 'You have set the lowest number. What else does a range need?',
+          why: 'The setting for the most copies the warehouse may run. With a lower minimum, copies start and stop as needed.',
           wrong: [
-            ['MAX_CONCURRENCY_LEVEL', 'That limits queries per cluster, not the cluster count.'],
-            ['WAREHOUSE_SIZE', 'Size takes a name like MEDIUM.'],
-            ['AUTO_RESUME', 'AUTO_RESUME is TRUE or FALSE.'],
+            [
+              'MAX_CONCURRENCY_LEVEL',
+              'This caps how many statements each copy runs at once. It does not set the number of copies.',
+            ],
+            ['WAREHOUSE_SIZE', 'This takes a size name, such as Medium, not a count of copies.'],
+            ['AUTO_RESUME', 'This is a yes or no setting for waking the warehouse.'],
           ],
         },
         {
@@ -1781,11 +1968,15 @@ area({
           type: 'fill',
           q: "ALTER WAREHOUSE w SET SCALING_POLICY = '___';  -- save credits",
           answer: 'ECONOMY',
-          why: 'Economy waits before adding clusters.',
+          hint: 'Pick the policy name that sounds like saving money.',
+          why: 'The policy that waits for enough work before adding a copy. That saves credits.',
           wrong: [
-            ['STANDARD', 'STANDARD starts clusters quickly and costs more.'],
-            ['MAXIMIZED', 'MAXIMIZED is a mode, not a policy value.'],
-            ['AUTO', 'AUTO is not a policy value.'],
+            ['STANDARD', 'This policy adds copies quickly, which costs more.'],
+            [
+              'MAXIMIZED',
+              'This is the name of a mode where every copy runs. It is not a policy you can set.',
+            ],
+            ['AUTO', 'Snowflake has no policy with this name.'],
           ],
         },
         {
@@ -1793,10 +1984,11 @@ area({
           type: 'picture',
           q: 'Lots of users are queuing. Tap the fix.',
           answer: D.many,
-          why: 'More clusters serve more users at once.',
+          hint: 'Many people, not one hard query.',
+          why: 'More copies of the warehouse let more people run queries at the same time. That shortens the line.',
           wrong: [
-            [D.big, 'A bigger size helps heavy queries, not a crowd.'],
-            [D.off, 'A suspended warehouse serves nobody in the queue.'],
+            [D.big, 'A bigger size helps one heavy query. It does little for a long line.'],
+            [D.off, 'A stopped warehouse serves nobody, so the line only grows.'],
           ],
         },
         {
@@ -1809,7 +2001,8 @@ area({
             'A bigger size helps complex queries.',
             'Multi-cluster needs Enterprise edition.',
           ],
-          why: 'Scale up for one heavy query, out for many users.',
+          hint: 'Which problem does adding copies solve?',
+          why: 'Extra copies help when many people are waiting. One very complex query needs a bigger size instead.',
         },
         {
           id: 'whs-spot1',
@@ -1821,7 +2014,8 @@ area({
             'Equal minimum and maximum clusters means Maximized mode.',
             'Each running cluster uses credits.',
           ],
-          why: 'Economy waits, to keep clusters busy and save credits.',
+          hint: 'Which of the two policies is the patient one?',
+          why: 'Economy waits longer than Standard before starting a new copy, to save credits.',
         },
         {
           id: 'whs-spot2',
@@ -1833,7 +2027,8 @@ area({
             'ACCOUNTADMIN creates resource monitors.',
             'Budgets can track serverless spending.',
           ],
-          why: 'Resource monitors cover warehouses only.',
+          hint: 'What exactly do resource monitors watch?',
+          why: 'Monitors only watch warehouses. Snowpipe runs without one, so its spending needs a budget.',
         },
       ],
     },

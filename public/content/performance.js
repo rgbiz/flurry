@@ -1079,11 +1079,21 @@ area({
           q: 'What gives you a queryable catalog of the files in a stage?',
           alt: 'You want to SELECT file names and sizes from a stage. What do you enable?',
           answer: 'Directory table',
-          why: 'A directory table stores file-level metadata: path, size, last modified, file URL.',
+          hint: 'You want a list of the files themselves, not what is inside them.',
+          why: "A built-in list of the files in a stage, with each file's path, size and date. You can query it like a table.",
           wrong: [
-            ['External table', 'An external table reads the data inside files as rows.'],
-            ['Materialized view', 'A materialized view stores query results from a table.'],
-            ['Stream on a table', 'A table stream records row changes, not a file list.'],
+            [
+              'External table',
+              'A table that reads the data inside files in cloud storage as rows. It shows contents, not a list of files.',
+            ],
+            [
+              'Materialized view',
+              "A saved copy of a query's results that Snowflake keeps up to date. It works on table data, not stage files.",
+            ],
+            [
+              'Stream on a table',
+              'A record of rows added, changed or removed in a table. It tracks a table, not files.',
+            ],
           ],
         },
         {
@@ -1091,11 +1101,21 @@ area({
           q: 'After files are added to an internal stage, how do you update its directory table?',
           alt: 'The directory table is missing new files. Which fixes it manually?',
           answer: 'ALTER STAGE ... REFRESH',
-          why: "Refresh the stage's directory metadata with ALTER STAGE name REFRESH.",
+          hint: 'The change is to the stage, and the action means "update the list".',
+          why: 'This tells Snowflake to look at the stage again and update its file list. New files then show up.',
           wrong: [
-            ['ALTER TABLE ... RECLUSTER', 'RECLUSTER reorganizes table data.'],
-            ['ALTER PIPE ... RESUME', 'RESUME restarts a paused pipe.'],
-            ['COPY INTO ... FORCE = TRUE', 'FORCE reloads files into a table.'],
+            [
+              'ALTER TABLE ... RECLUSTER',
+              'This reorders the data inside a table to make searches faster. It has nothing to do with staged files.',
+            ],
+            [
+              'ALTER PIPE ... RESUME',
+              'This restarts a paused Snowpipe loading job. It does not update the file list.',
+            ],
+            [
+              'COPY INTO ... FORCE = TRUE',
+              'This loads files into a table again, even ones loaded before. It does not update the file list.',
+            ],
           ],
         },
         {
@@ -1103,11 +1123,21 @@ area({
           q: 'Which function makes a temporary URL that anyone holding it can open, with an expiry you set?',
           alt: 'A partner without a Snowflake login needs a link to one staged file. Which function?',
           answer: 'GET_PRESIGNED_URL',
-          why: 'A pre-signed URL works for anyone with the link until it expires (default 3600 seconds).',
+          hint: 'Anyone can use it, and you choose how long it lasts.',
+          why: 'It makes a web link to a staged file that works for anyone who has it. You decide how long it lasts, one hour if you say nothing.',
           wrong: [
-            ['BUILD_STAGE_FILE_URL', 'A stage file URL is permanent and needs Snowflake privileges.'],
-            ['BUILD_SCOPED_FILE_URL', 'A scoped URL works only for the user who made it, for 24 hours.'],
-            ['GET_STAGE_LOCATION', "It returns the stage's location, not a link to a file."],
+            [
+              'BUILD_STAGE_FILE_URL',
+              'It makes a permanent link that only works for people who have access to the stage. It has no expiry to set.',
+            ],
+            [
+              'BUILD_SCOPED_FILE_URL',
+              'It makes a link that only the person who created it can use, for 24 hours. Others cannot open it.',
+            ],
+            [
+              'GET_STAGE_LOCATION',
+              'It tells you where a stage is stored. It does not make a link to a file.',
+            ],
           ],
         },
         {
@@ -1115,11 +1145,21 @@ area({
           q: 'Which function returns a URL that lasts 24 hours and only works for the user who generated it?',
           alt: 'A secure view should hand out short-lived file links tied to the requester. Which function?',
           answer: 'BUILD_SCOPED_FILE_URL',
-          why: 'Scoped URLs expire in 24 hours and are tied to the user.',
+          hint: 'Which link is tied to one person and runs out in a day?',
+          why: 'It makes a link to a staged file that only you can use. It stops working after 24 hours.',
           wrong: [
-            ['BUILD_STAGE_FILE_URL', 'A stage file URL does not expire.'],
-            ['GET_PRESIGNED_URL', 'Anyone holding a pre-signed URL can open it, and you set the expiry.'],
-            ['GET_ABSOLUTE_PATH', 'It returns a storage path, not a temporary URL.'],
+            [
+              'BUILD_STAGE_FILE_URL',
+              'It makes a permanent link, so it never expires. Access depends on your permissions on the stage.',
+            ],
+            [
+              'GET_PRESIGNED_URL',
+              'It makes a link anyone can open, with a time limit you choose. It is not limited to you.',
+            ],
+            [
+              'GET_ABSOLUTE_PATH',
+              "It returns a file's full storage path. That is an address, not a timed link.",
+            ],
           ],
         },
         {
@@ -1127,11 +1167,18 @@ area({
           q: 'Which URL type is permanent but still requires privileges on the stage?',
           alt: 'You need a long-lived file link that still respects stage permissions. Which function?',
           answer: 'BUILD_STAGE_FILE_URL',
-          why: 'A stage file URL does not expire, but the caller needs rights on the stage.',
+          hint: 'Permanent means it never expires, and Snowflake still checks who you are.',
+          why: 'It makes a link to a staged file that never expires. Whoever opens it still needs permission on the stage.',
           wrong: [
-            ['BUILD_SCOPED_FILE_URL', 'A scoped URL expires after 24 hours.'],
-            ['GET_PRESIGNED_URL', 'A pre-signed URL expires and needs no privileges.'],
-            ['SYSTEM$URL', 'That is not how you make a file URL.'],
+            ['BUILD_SCOPED_FILE_URL', 'This link stops working after 24 hours. It is not permanent.'],
+            [
+              'GET_PRESIGNED_URL',
+              'This link expires, and anyone holding it can open the file without permission. Both points are the opposite of the question.',
+            ],
+            [
+              'SYSTEM$URL',
+              'This is not a way to make links to files. Snowflake has separate functions for that.',
+            ],
           ],
         },
         {
@@ -1139,10 +1186,17 @@ area({
           q: 'Which are unstructured data? Choose TWO.',
           alt: 'Pick the TWO file types Snowflake treats as unstructured.',
           answer: ['PDF contracts', 'Audio recordings'],
-          why: 'JSON and Parquet are semi-structured. PDFs, images and audio are unstructured.',
+          hint: 'Unstructured data has no rows, columns or named fields inside.',
+          why: 'Documents and sound recordings have no fields a database can read directly. That is what unstructured means.',
           wrong: [
-            ['JSON events', 'JSON is semi-structured: it has keys and values.'],
-            ['Parquet files', 'Parquet is semi-structured: it carries its own schema.'],
+            [
+              'JSON events',
+              'JSON stores values under named keys. That built-in shape makes it semi-structured.',
+            ],
+            [
+              'Parquet files',
+              'Parquet is a file format that records its own column names and types. That makes it semi-structured.',
+            ],
           ],
         },
         {
@@ -1150,11 +1204,18 @@ area({
           q: 'How can you run your own parsing logic over staged PDFs inside Snowflake?',
           alt: 'You want custom code to pull text out of staged documents. What fits?',
           answer: 'A Python or Java UDF that reads the files',
-          why: 'UDFs and procedures can open staged files and process them.',
+          hint: 'You need something that runs code you wrote.',
+          why: 'A function you write yourself that runs inside Snowflake. It can open each PDF and apply your own reading rules.',
           wrong: [
-            ['A materialized view', 'A materialized view cannot parse files.'],
-            ['A clustering key', 'A clustering key organizes table rows.'],
-            ['A resource monitor', 'A resource monitor only tracks credits.'],
+            ['A materialized view', "A saved copy of a query's results. It cannot run your code on files."],
+            [
+              'A clustering key',
+              'A setting that keeps similar rows of a big table close together. It does not read files.',
+            ],
+            [
+              'A resource monitor',
+              'A limit on how many credits warehouses may use. It does not process anything.',
+            ],
           ],
         },
         {
@@ -1162,11 +1223,18 @@ area({
           q: 'How do you query a directory table for stage @docs?',
           alt: 'Which statement lists the file catalog of stage @docs?',
           answer: 'SELECT * FROM DIRECTORY(@docs);',
-          why: 'Wrap the stage name in DIRECTORY().',
+          hint: 'The stage name gets wrapped in a keyword.',
+          why: "This asks for the stage's file list and returns it as rows. The stage name goes inside the word DIRECTORY.",
           wrong: [
-            ['SELECT * FROM @docs.DIRECTORY;', 'That is not valid syntax; DIRECTORY() wraps the stage.'],
-            ['SHOW DIRECTORY docs;', 'There is no SHOW DIRECTORY command.'],
-            ['LIST TABLE docs;', 'LIST @docs shows files but does not query the directory table.'],
+            [
+              'SELECT * FROM @docs.DIRECTORY;',
+              'Snowflake does not let you add a word to the end of a stage name like this. It would fail.',
+            ],
+            ['SHOW DIRECTORY docs;', 'Snowflake has no command written this way. It would fail.'],
+            [
+              'LIST TABLE docs;',
+              'This is not a valid way to query the list. Showing files and querying the file list are different things.',
+            ],
           ],
         },
         {
@@ -1174,11 +1242,18 @@ area({
           q: 'Which internal stage encryption is needed for pre-signed URLs to return readable files?',
           alt: 'Files opened through a pre-signed URL from an internal stage look corrupted. Which encryption type should the stage use?',
           answer: 'SNOWFLAKE_SSE (server-side only)',
-          why: 'Client-side encryption (the SNOWFLAKE_FULL default) leaves files unreadable outside Snowflake clients.',
+          hint: 'Think about which option never encrypts on your side.',
+          why: "Files are encrypted only by Snowflake's servers. Anyone opening the link then gets a file they can read.",
           wrong: [
-            ['SNOWFLAKE_FULL', 'Full encryption also encrypts on your side, so the download is unreadable.'],
-            ['No encryption', 'Internal stages are always encrypted.'],
-            ['AWS_CSE', 'AWS_CSE is client-side encryption for external S3 stages.'],
+            [
+              'SNOWFLAKE_FULL',
+              'The default, which also encrypts files on your computer before upload. Someone downloading through the link would get a scrambled file.',
+            ],
+            ['No encryption', 'Internal stages are always encrypted. This is not an option.'],
+            [
+              'AWS_CSE',
+              'A choice for external Amazon stages where you supply your own key. It does not apply to internal stages.',
+            ],
           ],
         },
         {
@@ -1186,11 +1261,21 @@ area({
           q: 'Which Snowflake capability extracts text and layout from staged documents with AI?',
           alt: 'You need the text out of thousands of staged PDFs using built-in AI. What fits?',
           answer: 'AI_PARSE_DOCUMENT',
-          why: 'AI_PARSE_DOCUMENT reads documents. PARSE_JSON only handles JSON text.',
+          hint: 'The name says what it does to a document.',
+          why: 'A Snowflake AI function that reads a document and returns its text and layout. It works on files held in a stage.',
           wrong: [
-            ['PARSE_JSON', 'PARSE_JSON turns JSON text into VARIANT.'],
-            ['FLATTEN', 'FLATTEN turns arrays into rows.'],
-            ['INFER_SCHEMA', 'INFER_SCHEMA detects columns in data files.'],
+            [
+              'PARSE_JSON',
+              'It turns text written as JSON into data you can query. It cannot read a scanned page or a PDF.',
+            ],
+            [
+              'FLATTEN',
+              'It breaks a list inside semi-structured data into separate rows. It does not read documents.',
+            ],
+            [
+              'INFER_SCHEMA',
+              'It looks at data files and suggests column names and types for a table. It does not pull text out of documents.',
+            ],
           ],
         },
         {
@@ -1198,11 +1283,12 @@ area({
           q: 'Which TWO stage types can have a directory table? Choose TWO.',
           alt: 'Pick TWO stages that support directory tables. Choose TWO.',
           answer: ['Named internal stage', 'External stage'],
-          why: 'Directory tables are enabled on named stages.',
+          hint: 'Which stages are objects with their own names and settings?',
+          why: 'Stages that someone creates and names, inside Snowflake or pointing at cloud storage. You can switch a file list on for them.',
           wrong: [
-            ['User stage', 'User stages do not support them.'],
-            ['Table stage', 'Table stages do not support them.'],
-            ['A temporary table', 'That is not a stage.'],
+            ['User stage', 'Your personal file area. It cannot have a file list switched on.'],
+            ['Table stage', 'The file area built into a table. It cannot have a file list switched on.'],
+            ['A temporary table', 'A temporary table holds rows of data. It is not a stage at all.'],
           ],
         },
         {
@@ -1210,11 +1296,18 @@ area({
           q: 'Which column of a directory table gives the file path within the stage?',
           alt: 'Which directory column names each file?',
           answer: 'RELATIVE_PATH',
-          why: 'It also lists size, last modified time and file URL.',
+          hint: 'The name suggests a location measured from the stage.',
+          why: 'The column that shows where each file sits inside the stage, including folders. The list also shows size and last change.',
           wrong: [
-            ['VALUE', 'That is a FLATTEN column.'],
-            ['METADATA$ACTION', 'That is a stream column.'],
-            ['QUERY_ID', 'That is from query history.'],
+            [
+              'VALUE',
+              'A column you see when breaking apart semi-structured data. It is not part of the file list.',
+            ],
+            [
+              'METADATA$ACTION',
+              'A column a stream adds to say what happened to a row. It is not part of the file list.',
+            ],
+            ['QUERY_ID', 'The ID given to each query you run. It is not a file path.'],
           ],
         },
         {
@@ -1222,11 +1315,18 @@ area({
           q: 'How can an external stage’s directory table stay current automatically?',
           alt: 'What refreshes a directory table without manual runs?',
           answer: 'Cloud event notifications',
-          why: 'The cloud service tells Snowflake when files change.',
+          hint: 'Something in the cloud has to tell Snowflake that a file arrived.',
+          why: 'Messages your cloud storage sends when files are added or removed. Snowflake uses them to update the file list by itself.',
           wrong: [
-            ['A network policy', 'It controls logins.'],
-            ['The result cache', 'It reuses query results.'],
-            ['A resource monitor', 'It tracks credits.'],
+            [
+              'A network policy',
+              'A rule about which internet addresses may connect. It does not watch for new files.',
+            ],
+            [
+              'The result cache',
+              "Snowflake's saved results of past queries. It does not watch for new files.",
+            ],
+            ['A resource monitor', 'A limit on warehouse credits. It does not watch for new files.'],
           ],
         },
         {
@@ -1234,11 +1334,21 @@ area({
           q: 'Which URL is best for sharing a file through a secure view without giving stage access?',
           alt: 'A consumer of a view needs a short-lived file link. Which function?',
           answer: 'BUILD_SCOPED_FILE_URL',
-          why: 'Scoped URLs work for the user who ran the query, for 24 hours.',
+          hint: 'The person reading the view should get a link without any stage permission.',
+          why: 'A link made for the person running the query, valid for 24 hours. They can open the file without any access to the stage.',
           wrong: [
-            ['BUILD_STAGE_FILE_URL', 'That needs privileges on the stage.'],
-            ['GET_STAGE_LOCATION', 'It returns the stage address.'],
-            ['LIST', 'It lists files.'],
+            [
+              'BUILD_STAGE_FILE_URL',
+              'A permanent link that checks permission on the stage. People without that access could not open the file.',
+            ],
+            [
+              'GET_STAGE_LOCATION',
+              'It tells you where a stage is stored. It does not give a link to a file.',
+            ],
+            [
+              'LIST',
+              'It shows file names in a stage. It gives nothing to share through a view, and needs stage access.',
+            ],
           ],
         },
         {
@@ -1246,11 +1356,18 @@ area({
           q: 'Which URL works in a browser without signing in to Snowflake?',
           alt: 'An outside tool must download a file. Which URL?',
           answer: 'Pre-signed URL',
-          why: 'Anyone with it can use it until it expires.',
+          hint: 'Which link carries its own permission?',
+          why: 'A link that already includes permission to read the file. Anyone can open it in a browser until it expires.',
           wrong: [
-            ['Scoped URL', 'It works for the user who generated it.'],
-            ['File URL', 'It needs Snowflake privileges.'],
-            ['Account URL', 'It is the login address.'],
+            [
+              'Scoped URL',
+              'A link that only works for the person who created it. It is not open to just any browser.',
+            ],
+            ['File URL', 'A permanent link that asks who you are. You must sign in to Snowflake to use it.'],
+            [
+              'Account URL',
+              'The web address of your Snowflake account. It is a sign-in page, not a file link.',
+            ],
           ],
         },
         {
@@ -1258,11 +1375,18 @@ area({
           q: 'Which is an example of structured data?',
           alt: 'Which of these is structured?',
           answer: 'Rows with fixed columns in a table',
-          why: 'Structured data has a set schema.',
+          hint: 'Structured data fits a fixed set of columns.',
+          why: 'Every row has the same columns, each with a set type. That fixed shape is what structured means.',
           wrong: [
-            ['A video file', 'Video is unstructured.'],
-            ['A scanned contract', 'Scans are unstructured.'],
-            ['A voice memo', 'Audio is unstructured.'],
+            [
+              'A video file',
+              'A video is just picture and sound, with no columns or fields. It is unstructured.',
+            ],
+            [
+              'A scanned contract',
+              'A scan is a picture of a page. The words are not stored as fields, so it is unstructured.',
+            ],
+            ['A voice memo', 'A recording is sound with no fields inside. It is unstructured.'],
           ],
         },
         {
@@ -1270,11 +1394,21 @@ area({
           q: 'How can Python code read a staged file inside a UDF?',
           alt: 'Which Snowpark helper opens staged files?',
           answer: 'SnowflakeFile',
-          why: 'It streams the file to your handler.',
+          hint: 'Look for the thing made for opening files from inside your own function.',
+          why: 'A helper Snowflake gives Python functions for opening staged files. Your code reads the file through it.',
           wrong: [
-            ['SnowSQL', 'It is a command-line client.'],
-            ['COPY INTO', 'It loads rows into tables.'],
-            ['RESULT_SCAN', 'It reads earlier results.'],
+            [
+              'SnowSQL',
+              "Snowflake's command line tool. You run it from your computer, not inside a function.",
+            ],
+            [
+              'COPY INTO',
+              'The command that loads files into tables. It is not a way for Python code to read a file.',
+            ],
+            [
+              'RESULT_SCAN',
+              'It lets a query use the results of an earlier query. It does not read staged files.',
+            ],
           ],
         },
         {
@@ -1282,11 +1416,18 @@ area({
           q: 'Which Snowflake feature turns audio files into text?',
           alt: 'Call recordings need transcripts. Which function?',
           answer: 'AI_TRANSCRIBE',
-          why: 'It works on audio held in a stage.',
+          hint: 'The name says what you get from speech.',
+          why: 'A Snowflake AI function that writes out what is said in an audio file. The file sits in a stage.',
           wrong: [
-            ['AI_SENTIMENT', 'It labels the tone of text.'],
-            ['FLATTEN', 'It expands arrays.'],
-            ['DIRECTORY', 'It lists files.'],
+            [
+              'AI_SENTIMENT',
+              'It judges whether text sounds positive or negative. It works on text, not sound.',
+            ],
+            [
+              'FLATTEN',
+              'It breaks a list inside semi-structured data into rows. It does nothing with audio.',
+            ],
+            ['DIRECTORY', 'It returns the list of files in a stage. It does not turn sound into words.'],
           ],
         },
         {
@@ -1294,11 +1435,18 @@ area({
           q: 'What privilege is needed to read files through a file URL on an internal stage?',
           alt: 'A role follows a stage file URL. What must it have?',
           answer: 'READ on the stage',
-          why: 'File URLs are permanent but still check privileges.',
+          hint: 'The permission is about looking inside the stage.',
+          why: 'Permission to read from the stage that holds the file. The link is permanent, but Snowflake still checks this when it is opened.',
           wrong: [
-            ['USAGE on a warehouse only', 'That does not grant file access.'],
-            ['CREATE TABLE', 'That creates tables.'],
-            ['MONITOR', 'It views activity.'],
+            [
+              'USAGE on a warehouse only',
+              'This lets you use computing power to run queries. It gives no access to files.',
+            ],
+            ['CREATE TABLE', 'This lets you make new tables. It gives no access to files.'],
+            [
+              'MONITOR',
+              'This lets you watch activity, such as running queries. It gives no access to files.',
+            ],
           ],
         },
         {
@@ -1306,11 +1454,18 @@ area({
           type: 'fill',
           q: 'CREATE STAGE docs ___ = (ENABLE = TRUE);',
           answer: 'DIRECTORY',
-          why: 'DIRECTORY = (ENABLE = TRUE) turns on the directory table.',
+          hint: "You are switching on the stage's built-in file list.",
+          why: "The setting that turns on a stage's file list, which you can then query. It records each file's path, size and date.",
           wrong: [
-            ['CATALOG', 'CATALOG relates to Iceberg tables.'],
-            ['STREAM', 'A stream is its own object that tracks changes.'],
-            ['METADATA', 'METADATA is not a stage setting.'],
+            [
+              'CATALOG',
+              'This word relates to tables kept in an open format called Iceberg. It does not switch on a file list.',
+            ],
+            ['STREAM', 'A stream is a separate object that records changes. It is not a stage setting.'],
+            [
+              'METADATA',
+              'The list does hold file details, but this is not the name of the setting. The command would fail.',
+            ],
           ],
         },
         {
@@ -1318,11 +1473,12 @@ area({
           type: 'fill',
           q: 'ALTER STAGE docs ___;',
           answer: 'REFRESH',
-          why: 'REFRESH updates the file list.',
+          hint: 'The list is out of date and needs to be read again.',
+          why: 'Makes Snowflake read the stage again and update its file list. New and deleted files are picked up.',
           wrong: [
-            ['RESUME', 'RESUME is for warehouses, pipes and tasks.'],
-            ['RECLUSTER', 'RECLUSTER is for tables.'],
-            ['REBUILD', 'REBUILD is not an ALTER STAGE action.'],
+            ['RESUME', 'This restarts something paused, like a warehouse or a task. A stage is not paused.'],
+            ['RECLUSTER', 'This reorders data inside a table. It does not apply to stages.'],
+            ['REBUILD', 'This is not an action you can take on a stage. The command would fail.'],
           ],
         },
         {
@@ -1331,11 +1487,15 @@ area({
           q: 'The list on the right is a...',
           picture: D.dir,
           answer: 'Directory table',
-          why: 'It catalogs the files in a stage.',
+          hint: 'Look at what the columns describe: the files or what is in them.',
+          why: "A built-in list of a stage's files with their paths, sizes and links. The picture shows exactly that.",
           wrong: [
-            ['External table', 'An external table shows the data inside files, not a list of them.'],
-            ['Stream', 'A stream lists row changes.'],
-            ['Query Profile', 'Query Profile shows the steps of a query.'],
+            [
+              'External table',
+              'A table that shows the data inside files as rows. The picture lists the files themselves.',
+            ],
+            ['Stream', 'A record of changes to rows. It does not list files and their sizes.'],
+            ['Query Profile', 'The screen that shows how a query ran, step by step. It does not list files.'],
           ],
         },
         {
@@ -1348,7 +1508,8 @@ area({
             'A stage file URL needs rights on the stage.',
             'A directory table lists file details.',
           ],
-          why: 'A scoped URL lasts 24 hours and is tied to your user.',
+          hint: 'Compare how long each link lasts and who can use it.',
+          why: 'A scoped link is the most limited kind. It lasts 24 hours and only works for the person who made it.',
         },
         {
           id: 'uns-spot1',
@@ -1360,7 +1521,8 @@ area({
             'REFRESH updates its file list.',
             'Images and PDFs are unstructured data.',
           ],
-          why: 'It stores only file details such as path, size and URL.',
+          hint: 'Is the file list the same thing as the files?',
+          why: 'The list only records details about each file, such as path and size. The files stay in the stage.',
         },
         {
           id: 'uns-spot2',
@@ -1372,7 +1534,8 @@ area({
             'A pre-signed URL expires after 3600 seconds by default.',
             'Audio files are unstructured data.',
           ],
-          why: 'PARSE_JSON only handles JSON text.',
+          hint: 'Match each tool to the kind of input it reads.',
+          why: 'This function only reads text already written as JSON. It cannot pull words out of a PDF.',
         },
       ],
     },

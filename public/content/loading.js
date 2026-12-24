@@ -14,11 +14,21 @@ area({
           q: 'Which stage does every user get automatically?',
           alt: 'You never created a stage, yet you have a personal one. Which is it?',
           answer: 'User stage (@~)',
-          why: "Every user gets a user stage, written @~. It can't be altered or dropped.",
+          hint: 'Which one is personal and exists before anyone creates anything?',
+          why: 'A private file area that comes with each user account. Everyone has one from the start, and it cannot be changed or removed.',
           wrong: [
-            ['Table stage (@%name)', 'A table stage comes with each table, not with each user.'],
-            ['Named internal stage', 'A named internal stage only exists once you create it.'],
-            ['External stage', 'An external stage is one you create and point at cloud storage.'],
+            [
+              'Table stage (@%name)',
+              'A file area built into one table. You get one for each table, not one for each user.',
+            ],
+            [
+              'Named internal stage',
+              'A file area that someone creates and names. It does not exist until a person makes it.',
+            ],
+            [
+              'External stage',
+              "A file area that points at your company's cloud storage. Someone has to set it up first.",
+            ],
           ],
         },
         {
@@ -26,11 +36,18 @@ area({
           q: 'How do you reference the table stage of a table named ORDERS?',
           alt: 'Which path points at the built-in stage of the ORDERS table?',
           answer: '@%ORDERS',
-          why: '@% means table stage, @~ user stage, @name a named stage.',
+          hint: "One symbol after the @ marks a table's own stage.",
+          why: "The way to name the file area built into the ORDERS table. The percent sign is what tells Snowflake you mean a table's stage.",
           wrong: [
-            ['@~ORDERS', "@~ is your own user stage, not the table's."],
-            ['@ORDERS', 'A plain @name refers to a named stage.'],
-            ['@#ORDERS', '# is not stage syntax at all.'],
+            [
+              '@~ORDERS',
+              'The tilde means your own personal file area. Adding a table name after it does not point at that table.',
+            ],
+            [
+              '@ORDERS',
+              'A plain @ and a name means a file area someone created and called ORDERS. It is not the one built into the table.',
+            ],
+            ['@#ORDERS', 'Snowflake has no file area written with a # sign. This would fail.'],
           ],
         },
         {
@@ -38,11 +55,15 @@ area({
           q: 'Several users need to load files into several tables. Which stage fits best?',
           alt: 'Which internal stage can be shared by many users and feed many tables?',
           answer: 'Named internal stage',
-          why: 'A named stage is its own object: you can grant access and reuse it for any table.',
+          hint: 'Look for the one that is its own object, so access can be granted on it.',
+          why: 'A file area you create and name yourself. Many users can be given access to it, and it can feed any table.',
           wrong: [
-            ['User stage', 'Only its owner can use a user stage.'],
-            ['Table stage', 'A table stage is tied to a single table.'],
-            ['Temporary table', 'A table holds rows; it is not a place to drop files.'],
+            ['User stage', 'Your personal file area. Only you can use it, so a team cannot share it.'],
+            ['Table stage', 'The file area built into one table. It can only feed that one table.'],
+            [
+              'Temporary table',
+              'A table that disappears when your session ends. Tables hold rows, so you cannot drop files into one.',
+            ],
           ],
         },
         {
@@ -50,11 +71,18 @@ area({
           q: 'Which command uploads a file from your laptop to an internal stage?',
           alt: 'A CSV sits on your computer. What moves it into an internal stage?',
           answer: 'PUT',
-          why: 'PUT uploads, GET downloads, COPY INTO loads from the stage into a table.',
+          hint: 'You want the command that moves a file from your computer up to Snowflake.',
+          why: 'The command that copies a file from your computer into a stage, a holding spot for files in Snowflake. Loading it into a table is a separate step.',
           wrong: [
-            ['GET', 'GET goes the other way and downloads.'],
-            ['COPY INTO table', 'COPY INTO loads rows from files that are already staged.'],
-            ['INSERT', 'INSERT adds rows; it never moves files.'],
+            [
+              'GET',
+              'The command that copies files from a stage down to your computer. It goes the wrong direction.',
+            ],
+            [
+              'COPY INTO table',
+              'The command that reads rows from a staged file into a table. The file has to be uploaded first.',
+            ],
+            ['INSERT', 'The command that adds rows to a table. It does not move files at all.'],
           ],
         },
         {
@@ -62,11 +90,21 @@ area({
           q: 'Which command downloads files from an internal stage to your computer?',
           alt: 'Unloaded files sit in an internal stage. What brings them to your laptop?',
           answer: 'GET',
-          why: 'GET downloads from internal stages. It does not work from a Snowsight worksheet.',
+          hint: 'It is the reverse of uploading.',
+          why: 'The command that copies files from a stage down to your computer. It needs a tool on your machine, so it does not run in a Snowsight worksheet.',
           wrong: [
-            ['PUT', 'PUT uploads; it does not download.'],
-            ['COPY INTO location', 'COPY INTO a location writes table data to a stage, not your computer.'],
-            ['LIST', 'LIST only shows file names.'],
+            [
+              'PUT',
+              'The command that uploads a file from your computer into a stage. It goes the wrong direction.',
+            ],
+            [
+              'COPY INTO location',
+              'The command that writes table data out into files at a location. It makes the files, but does not bring them to your computer.',
+            ],
+            [
+              'LIST',
+              'The command that shows which files are in a stage. It reads names only and moves nothing.',
+            ],
           ],
         },
         {
@@ -74,11 +112,21 @@ area({
           q: 'What does PUT do to an uncompressed CSV by default?',
           alt: 'You PUT a plain .csv with default settings. What happens on the way up?',
           answer: 'Compresses it with gzip',
-          why: 'AUTO_COMPRESS is TRUE by default, so files are gzipped.',
+          hint: 'PUT tries to save space and transfer time unless you turn that off.',
+          why: 'PUT shrinks the file into a gzip file on the way up. This setting is on unless you switch it off.',
           wrong: [
-            ['Converts it to Parquet', "PUT never changes a file's format."],
-            ['Leaves it unchanged', 'Auto-compress is on by default, so it does change.'],
-            ['Splits it into micro-partitions', 'Micro-partitions are made when data loads into a table.'],
+            [
+              'Converts it to Parquet',
+              'Parquet is a different file format. Uploading never changes what format your file is.',
+            ],
+            [
+              'Leaves it unchanged',
+              'The file would stay as it is only if you switched compression off. By default PUT does compress it.',
+            ],
+            [
+              'Splits it into micro-partitions',
+              'Micro-partitions are the small files Snowflake makes inside a table. They are created when data is loaded, not when a file is uploaded.',
+            ],
           ],
         },
         {
@@ -86,11 +134,21 @@ area({
           q: 'What lets an external stage reach cloud storage without keeping keys in the stage?',
           alt: 'Security wants no cloud credentials inside stage definitions. What do you use?',
           answer: 'Storage integration',
-          why: 'A storage integration holds the cloud identity, so no secrets live in the stage.',
+          hint: 'Think about an object whose whole job is connecting to cloud storage.',
+          why: 'A saved object that lets Snowflake sign in to your cloud storage with its own identity. The stage points to it, so no keys are typed into the stage.',
           wrong: [
-            ['API integration', 'An API integration is for calling outside services.'],
-            ['Network policy', 'A network policy controls which IP addresses can connect.'],
-            ['File format', 'A file format only describes how to read files.'],
+            [
+              'API integration',
+              'A saved object for calling outside web services from Snowflake. It is not for reading storage.',
+            ],
+            [
+              'Network policy',
+              'A rule about which internet addresses may connect to Snowflake. It does nothing to reach your storage.',
+            ],
+            [
+              'File format',
+              'A saved description of how to read a file, such as its separator. It holds no sign-in details.',
+            ],
           ],
         },
         {
@@ -98,15 +156,16 @@ area({
           q: 'Which TWO are true of a table stage?',
           alt: 'Pick the TWO correct statements about @% stages.',
           answer: ["It can't be altered or dropped", 'It holds files for that one table'],
-          why: 'Table stages are built in and tied to one table.',
+          hint: 'Remember it comes built into its table. What can you not do with something built in?',
+          why: 'A table stage is built into a single table. You cannot change or remove it, and it only holds files for that table.',
           wrong: [
             [
               'It is shared by all tables in the schema',
-              'Each table has its own stage; it is not shared across the schema.',
+              'Each table has its own separate file area. Files in one are not shared with other tables.',
             ],
             [
               'It can be granted to other roles on its own',
-              'A table stage has no grants of its own; table ownership controls it.',
+              'A table stage has no permissions of its own. Whoever controls the table controls its files.',
             ],
           ],
         },
@@ -115,10 +174,14 @@ area({
           q: 'Which commands work on files in a stage? Choose TWO.',
           alt: 'Pick the TWO commands you can run against staged files.',
           answer: ['LIST', 'REMOVE'],
-          why: 'LIST shows staged files and REMOVE deletes them.',
+          hint: 'Pick the commands that deal with files, not with tables.',
+          why: 'One command shows the files in a stage and the other deletes them. Both work directly on files.',
           wrong: [
-            ['TRUNCATE', 'TRUNCATE empties a table, not a stage.'],
-            ['UNDROP', 'UNDROP restores dropped objects, not files.'],
+            ['TRUNCATE', 'This empties all the rows from a table. It does not touch files in a stage.'],
+            [
+              'UNDROP',
+              'This brings back a table, schema or database that was dropped. It does not work on staged files.',
+            ],
           ],
         },
         {
@@ -126,11 +189,15 @@ area({
           q: 'Which stage type can NOT be used by Snowpipe?',
           alt: 'Snowpipe works with every stage below except one. Which?',
           answer: 'User stage',
-          why: "Pipes can't read from user stages.",
+          hint: "A pipe runs on its own, so it cannot use one person's private space.",
+          why: "Each person's private file area. Snowpipe, the service that loads new files automatically, cannot read from it.",
           wrong: [
-            ['Named internal stage', 'Snowpipe can load from named internal stages.'],
-            ['Table stage', 'Snowpipe can load from a table stage.'],
-            ['Named external stage', "Named external stages are Snowpipe's most common source."],
+            ['Named internal stage', 'A file area you create inside Snowflake. Snowpipe can load from it.'],
+            ['Table stage', 'The file area built into a table. Snowpipe can load from it into that table.'],
+            [
+              'Named external stage',
+              'A file area that points at cloud storage. This is the most common source for Snowpipe.',
+            ],
           ],
         },
         {
@@ -138,11 +205,21 @@ area({
           q: 'Which TWO cloud services can an external stage point to? Choose TWO.',
           alt: 'Pick TWO places an external stage can use. Choose TWO.',
           answer: ['Amazon S3', 'Azure Blob Storage'],
-          why: 'External stages support Amazon S3, Google Cloud Storage and Azure.',
+          hint: 'External means cloud storage from a major provider.',
+          why: "Amazon's and Microsoft's cloud file storage. An external stage can point at either one, or at Google Cloud Storage.",
           wrong: [
-            ['A laptop folder', 'Use PUT to upload from a laptop.'],
-            ['A network drive in your office', 'External stages use cloud storage.'],
-            ['An email inbox', 'That is not storage Snowflake reads.'],
+            [
+              'A laptop folder',
+              'A folder on your own computer. Snowflake cannot point a stage at it, so you upload the files instead.',
+            ],
+            [
+              'A network drive in your office',
+              'A shared drive inside your office. Snowflake cannot reach it as a stage.',
+            ],
+            [
+              'An email inbox',
+              'Email is not file storage that Snowflake can read. A stage cannot point at it.',
+            ],
           ],
         },
         {
@@ -150,11 +227,18 @@ area({
           q: 'Where can you NOT run a PUT command?',
           alt: 'PUT does not work from which place?',
           answer: 'A Snowsight SQL worksheet',
-          why: 'PUT needs a client that can read your local files.',
+          hint: 'PUT has to read files from your own machine. Which of these cannot?',
+          why: "The query window in Snowflake's web app. A web page cannot run PUT against files on your computer.",
           wrong: [
-            ['SnowSQL', 'SnowSQL supports PUT.'],
-            ['Snowflake CLI', 'The CLI can upload files.'],
-            ['The JDBC driver', 'Drivers support PUT.'],
+            [
+              'SnowSQL',
+              "Snowflake's command line tool for running SQL. It runs on your computer, so PUT works.",
+            ],
+            ['Snowflake CLI', "Snowflake's newer command line tool. It can upload your local files."],
+            [
+              'The JDBC driver',
+              'The connector Java programs use to talk to Snowflake. It runs where your files are, so it supports PUT.',
+            ],
           ],
         },
         {
@@ -162,11 +246,18 @@ area({
           q: 'Which command shows the files in a stage?',
           alt: 'How do you list staged files?',
           answer: 'LIST @my_stage',
-          why: 'LIST returns file names, sizes and timestamps.',
+          hint: 'You want the command that returns file names.',
+          why: 'The command that returns each file in a stage with its size and last change time. The @ tells Snowflake you mean a stage.',
           wrong: [
-            ['SHOW TABLES', 'It lists tables.'],
-            ['DESCRIBE STAGE my_stage', 'It shows stage properties, not files.'],
-            ['SELECT * FROM my_stage', 'A stage is not a table.'],
+            ['SHOW TABLES', 'This shows the tables you can see. It says nothing about files.'],
+            [
+              'DESCRIBE STAGE my_stage',
+              'This shows the settings of the stage, such as where it points. It does not list what is inside.',
+            ],
+            [
+              'SELECT * FROM my_stage',
+              'This reads a table by name. A stage is not a table, and writing it this way does not reach the files.',
+            ],
           ],
         },
         {
@@ -174,11 +265,21 @@ area({
           q: 'Can you query a staged CSV without loading it?',
           alt: 'How do you peek at columns in a staged file?',
           answer: 'Yes, with SELECT $1, $2 FROM @stage',
-          why: 'Columns are referred to by position.',
+          hint: 'Snowflake can peek inside a file before you commit it to a table.',
+          why: 'You can run a query straight against the file and pick columns by their position. Nothing has to be loaded first.',
           wrong: [
-            ['No, it must be loaded first', 'Staged files can be queried.'],
-            ['Only with Snowpipe', 'Snowpipe loads files.'],
-            ['Only in an external table', 'External tables are another option, not the only one.'],
+            [
+              'No, it must be loaded first',
+              'Loading is not required to look. Snowflake can read staged files as they are.',
+            ],
+            [
+              'Only with Snowpipe',
+              'Snowpipe is the service that loads files automatically. You do not need it just to look at a file.',
+            ],
+            [
+              'Only in an external table',
+              'An external table is one way to query files in cloud storage. It is not the only way.',
+            ],
           ],
         },
         {
@@ -186,11 +287,21 @@ area({
           q: 'What happens to a temporary stage?',
           alt: 'When does a temporary stage go away?',
           answer: 'It is dropped at the end of the session',
-          why: 'Temporary objects live only for the session.',
+          hint: 'Temporary things in Snowflake share one lifetime.',
+          why: 'A temporary stage lasts only as long as your session, the period you stay connected. Snowflake removes it when the session ends.',
           wrong: [
-            ['It lasts 7 days', 'That is not a stage setting.'],
-            ['It becomes permanent after first use', 'It never changes type.'],
-            ['It stays until you suspend the warehouse', 'Warehouses do not affect it.'],
+            [
+              'It lasts 7 days',
+              'Seven days is not tied to temporary stages. A temporary stage goes when your session ends.',
+            ],
+            [
+              'It becomes permanent after first use',
+              'A temporary stage never turns into a permanent one. You would have to create a permanent stage yourself.',
+            ],
+            [
+              'It stays until you suspend the warehouse',
+              'Warehouses are the computing power that runs queries. Suspending one has no effect on stages.',
+            ],
           ],
         },
         {
@@ -198,11 +309,18 @@ area({
           q: 'Which internal stage encryption type uses server-side encryption only?',
           alt: 'Which setting means server-side only?',
           answer: 'SNOWFLAKE_SSE',
-          why: 'SNOWFLAKE_FULL is the default; SSE is needed for some file URLs.',
+          hint: 'Look for the type that skips encrypting on your computer.',
+          why: 'Files are encrypted only once they reach Snowflake. This is what you choose when you do not want your computer to encrypt them first.',
           wrong: [
-            ['SNOWFLAKE_FULL', 'That adds client-side encryption.'],
-            ['NONE', 'Internal stages are always encrypted.'],
-            ['AWS_CSE', 'That is for external stages with client keys.'],
+            [
+              'SNOWFLAKE_FULL',
+              'The default setting, which encrypts on your computer and again in Snowflake. It is more than server-side only.',
+            ],
+            ['NONE', 'Internal stages cannot go unencrypted. This is not one of their choices.'],
+            [
+              'AWS_CSE',
+              'A setting for external stages on Amazon where you supply your own key. It is encryption done on your side.',
+            ],
           ],
         },
         {
@@ -210,11 +328,15 @@ area({
           type: 'fill',
           q: 'PUT file://sales.csv ___ sales;',
           answer: '@%',
-          why: "@%sales is the sales table's own stage.",
+          hint: 'Which symbol means "the stage that belongs to this table"?',
+          why: 'The percent sign after @ means the file area built into a table. Here that is the one belonging to the sales table.',
           wrong: [
-            ['@~', "@~ is your user stage, not the sales table's."],
-            ['@', '@sales would mean a named stage called sales.'],
-            ['#', '# is not stage syntax.'],
+            ['@~', 'The tilde means your own personal file area. It is not tied to the sales table.'],
+            [
+              '@',
+              'A plain @ looks for a file area someone created and named sales. That is a different thing.',
+            ],
+            ['#', 'Snowflake has no stage written with a # sign. The command would fail.'],
           ],
         },
         {
@@ -222,11 +344,18 @@ area({
           type: 'fill',
           q: "CREATE STAGE s URL='s3://b/p' ___ = my_int;",
           answer: 'STORAGE_INTEGRATION',
-          why: 'External stages use a storage integration.',
+          hint: 'Which object holds the sign-in to cloud storage?',
+          why: "The setting that names the saved object holding Snowflake's sign-in to your cloud storage. With it, no keys go in the stage.",
           wrong: [
-            ['API_INTEGRATION', 'An API integration is for external functions.'],
-            ['NETWORK_POLICY', 'A network policy limits IP addresses.'],
-            ['FILE_FORMAT', 'A file format is parsing settings, not credentials.'],
+            [
+              'API_INTEGRATION',
+              'This is for calling outside web services. It cannot give a stage access to storage.',
+            ],
+            [
+              'NETWORK_POLICY',
+              'This is a rule about which internet addresses may connect. It gives no access to storage.',
+            ],
+            ['FILE_FORMAT', 'This describes how to read the files. It holds no sign-in details.'],
           ],
         },
         {
@@ -239,7 +368,8 @@ area({
             'COPY INTO the table',
             'Query the table',
           ],
-          why: 'Stage, upload, load, check.',
+          hint: 'A stage has to exist before anything can go into it.',
+          why: 'You make the holding spot, upload the file into it, load it into the table, then check the result with a query.',
         },
         {
           id: 'stgp0',
@@ -247,11 +377,18 @@ area({
           q: 'Which command is the missing arrow?',
           picture: D.flowPut,
           answer: 'PUT',
-          why: 'PUT uploads into a stage.',
+          hint: 'The arrow goes from your laptop up to the stage.',
+          why: 'The command that copies a file from your computer into a stage. That is the step from laptop to stage in the picture.',
           wrong: [
-            ['GET', 'GET pulls from the stage down to your computer.'],
-            ['COPY INTO', 'COPY INTO moves data between a stage and a table.'],
-            ['LIST', 'LIST only reads names; it moves nothing.'],
+            [
+              'GET',
+              'The command that brings files from a stage down to your computer. The arrow would point the other way.',
+            ],
+            [
+              'COPY INTO',
+              'The command that moves data between a stage and a table. It does not start from your laptop.',
+            ],
+            ['LIST', 'The command that shows file names in a stage. It moves no files.'],
           ],
         },
         {
@@ -264,7 +401,8 @@ area({
             '@%sales is the stage of the sales table.',
             'A named stage can be shared through grants.',
           ],
-          why: 'Every user gets a user stage automatically.',
+          hint: 'Ask which stages you get for free and which someone has to create.',
+          why: 'Nobody creates a user stage. Snowflake gives every user one automatically.',
         },
         {
           id: 'stg-spot1',
@@ -276,7 +414,8 @@ area({
             'LIST shows the files in a stage.',
             'REMOVE deletes staged files.',
           ],
-          why: 'PUT uploads. GET downloads.',
+          hint: 'Check the direction each command moves a file.',
+          why: 'Upload and download are swapped here. PUT sends files up to a stage and GET brings them down.',
         },
         {
           id: 'stg-spot2',
@@ -288,7 +427,8 @@ area({
             'A storage integration keeps cloud secrets out of the stage.',
             'PUT compresses files by default.',
           ],
-          why: 'Snowpipe does not support user stages.',
+          hint: 'One of these stages is too private for an automatic service.',
+          why: 'Snowpipe, the automatic loading service, cannot read from a user stage. It can use table stages and named stages.',
         },
       ],
     },

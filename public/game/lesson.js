@@ -81,7 +81,7 @@ function lesson() {
   }[it.type];
   q.append(tx('div', 'kind', (missedBefore ? 'Back again · ' : '') + kind));
   const tip = () => {
-    const t = tx('div', 'tip', 'Hint: ' + TIPS[it.t]);
+    const t = tx('div', 'tip', 'Hint: ' + (it.hint || TIPS[it.t]));
     q.append(t);
     t.scrollIntoView({ block: 'nearest' });
   };

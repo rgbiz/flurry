@@ -14,11 +14,18 @@ area({
           q: 'Which edition is the minimum for failover and failback?',
           alt: 'A bank wants to promote a replica in another region. Which edition at least?',
           answer: 'Business Critical',
-          why: 'Database replication works everywhere. Failover needs Business Critical.',
+          hint: 'Switching to a backup is a higher-tier feature.',
+          why: 'The edition aimed at sensitive data and stronger protection. It is the lowest one that lets you switch to a backup account and back.',
           wrong: [
-            ['Standard', 'Standard can replicate databases and shares but not fail over.'],
-            ['Enterprise', 'Enterprise has no failover.'],
-            ['Any edition', 'Failover needs a specific edition.'],
+            [
+              'Standard',
+              'The entry edition. It can copy databases and shares to another account, but cannot switch over to it.',
+            ],
+            [
+              'Enterprise',
+              'The middle edition with extras such as longer history. It still cannot switch over to a backup account.',
+            ],
+            ['Any edition', 'Not every edition can do this. Switching over needs a certain level or higher.'],
           ],
         },
         {
@@ -26,10 +33,17 @@ area({
           q: 'What can a Standard edition account replicate? Choose TWO.',
           alt: 'Pick the TWO object types replication covers on every edition.',
           answer: ['Databases', 'Shares'],
-          why: 'Account objects like users, roles and warehouses need Business Critical.',
+          hint: "Basic copying covers your data and what you share, not the account's own settings.",
+          why: 'Every edition can copy databases and shares to another account. Copying anything more needs a higher edition.',
           wrong: [
-            ['Users and roles', 'Replicating users and roles needs Business Critical.'],
-            ['Warehouses', 'Replicating warehouses needs Business Critical.'],
+            [
+              'Users and roles',
+              'The accounts people sign in with and the permission sets they hold. Copying these needs Business Critical.',
+            ],
+            [
+              'Warehouses',
+              'The computing power settings that run queries. Copying these needs Business Critical.',
+            ],
           ],
         },
         {
@@ -37,11 +51,21 @@ area({
           q: 'Before failover, a secondary database is:',
           alt: 'Before it is promoted, what can you do with a replica?',
           answer: 'Read-only',
-          why: 'Secondaries are read-only until promoted.',
+          hint: 'A backup copy should not drift away from the original.',
+          why: 'You can query the copy but not change it. That stays true until you promote it to be the main one.',
           wrong: [
-            ['Fully read-write', 'You cannot write to a secondary before promoting it.'],
-            ['Invisible until failover', 'You can query it before failover.'],
-            ['Writable only by ACCOUNTADMIN', 'No role can write to a secondary.'],
+            [
+              'Fully read-write',
+              'Changes are only allowed on the main database. The copy accepts none until it is promoted.',
+            ],
+            [
+              'Invisible until failover',
+              'The copy is there to be used before any switch. You can see it and query it.',
+            ],
+            [
+              'Writable only by ACCOUNTADMIN',
+              'Permissions do not unlock this. No role can change a copy that has not been promoted.',
+            ],
           ],
         },
         {
@@ -49,11 +73,21 @@ area({
           q: 'Which object allows the secondary to be promoted to primary?',
           alt: 'You need a group you can fail over to read-write. Which do you create?',
           answer: 'Failover group',
-          why: 'A replication group gives read access only. A failover group can be promoted.',
+          hint: 'You need the group whose name mentions switching over.',
+          why: 'A named set of things copied together to another account. It is the one whose copy can be promoted to become the main one.',
           wrong: [
-            ['Replication group', 'A replication group copies but cannot be promoted.'],
-            ['Resource group', 'There is no such object for failover.'],
-            ['Share', 'A share gives read access; nothing gets promoted.'],
+            [
+              'Replication group',
+              'A set of things copied together that stays read-only in the other account. It cannot be promoted.',
+            ],
+            [
+              'Resource group',
+              'This is not an object used for copying or switching over. It plays no part here.',
+            ],
+            [
+              'Share',
+              'A way to let another account read your data without copying it. There is nothing to promote.',
+            ],
           ],
         },
         {
@@ -61,11 +95,21 @@ area({
           q: 'What keeps client connection strings unchanged when you switch to another account?',
           alt: 'Apps should follow a failover without being reconfigured. What feature?',
           answer: 'Client Redirect',
-          why: 'Client Redirect uses a connection URL you can point at another account.',
+          hint: 'The fix is to move where one address points.',
+          why: 'A connection address that you can point at a different account. Your apps keep the same address after a switch.',
           wrong: [
-            ['Network policy', 'A network policy controls IP addresses.'],
-            ['Storage integration', 'A storage integration connects to cloud storage.'],
-            ['Reader account', 'A reader account is for people without Snowflake.'],
+            [
+              'Network policy',
+              'A rule about which internet addresses may connect. It does not move anyone to another account.',
+            ],
+            [
+              'Storage integration',
+              'A saved sign-in to cloud storage. It does not change where apps connect.',
+            ],
+            [
+              'Reader account',
+              'An account a provider makes so an outside company can read shared data. It has nothing to do with switching.',
+            ],
           ],
         },
         {
@@ -73,11 +117,21 @@ area({
           q: 'How does a secondary get newer data from the primary?',
           alt: 'What brings a replica up to date?',
           answer: 'A refresh, manual or scheduled',
-          why: 'Replicas are refreshed on demand or on a replication schedule.',
+          hint: 'The copy does not update itself by magic. Something has to run.',
+          why: 'You run an update, or set a schedule for it, and the newer data is copied across. Between updates the copy stays as it was.',
           wrong: [
-            ['It reads the primary live', 'A secondary is a physical copy, not a live read.'],
-            ['Fail-safe copies it nightly', 'Fail-safe is last-resort recovery by Snowflake.'],
-            ['Consumers push changes', 'Replication flows one way, from primary to secondary.'],
+            [
+              'It reads the primary live',
+              'The copy is its own stored data. It does not look at the main database when you query it.',
+            ],
+            [
+              'Fail-safe copies it nightly',
+              'This is a last-resort recovery period that only Snowflake can use. It does not feed copies.',
+            ],
+            [
+              'Consumers push changes',
+              'Data only moves from the main database to the copy. Nothing is sent back by users of it.',
+            ],
           ],
         },
         {
@@ -85,10 +139,17 @@ area({
           q: 'Replication can go across which of these? Choose TWO.',
           alt: 'Pick the TWO boundaries replication can cross.',
           answer: ['Regions', 'Cloud providers'],
-          why: 'Replication is between accounts in the same organization, across regions and clouds.',
+          hint: 'Think about where an account can be located and who hosts it.',
+          why: 'You can copy to an account in another region or on another cloud company. It must belong to the same organization.',
           wrong: [
-            ['Different organizations', 'Replication stays within your own organization.'],
-            ['Editions with no Snowflake account', 'Replication needs real Snowflake accounts.'],
+            [
+              'Different organizations',
+              'Copying only works between accounts in your own organization. Another company gets data through sharing instead.',
+            ],
+            [
+              'Editions with no Snowflake account',
+              'Both ends have to be Snowflake accounts. There is no way to copy to something that is not one.',
+            ],
           ],
         },
         {
@@ -96,10 +157,17 @@ area({
           q: 'What costs does replication create? Choose TWO.',
           alt: 'Replicating to another cloud adds which TWO charges?',
           answer: ['Data transfer', 'Compute for the refresh'],
-          why: 'You pay to move the data, refresh it and store the copy.',
+          hint: 'Follow the data: it has to move, be processed, and sit somewhere.',
+          why: 'You pay to send the data across and for the computing that updates the copy. Storing the copy costs money too.',
           wrong: [
-            ['A fee per user', 'There is no per-user fee.'],
-            ['A fee per query on the primary', 'The primary is not charged per query.'],
+            [
+              'A fee per user',
+              'Snowflake does not charge for each user. The number of people makes no difference here.',
+            ],
+            [
+              'A fee per query on the primary',
+              'Queries on the main database are not billed extra because a copy exists.',
+            ],
           ],
         },
         {
@@ -107,11 +175,18 @@ area({
           q: 'Which command promotes a secondary failover group?',
           alt: 'The primary region is down. What do you run in the secondary account?',
           answer: 'ALTER FAILOVER GROUP ... PRIMARY',
-          why: 'Run it in the target account to make it primary.',
+          hint: 'You are changing the role of the group you copied.',
+          why: 'A command run in the backup account that makes its group the main one. Its copies then accept changes.',
           wrong: [
-            ['ALTER DATABASE ... CLONE', 'CLONE copies within an account.'],
-            ['UNDROP DATABASE', 'UNDROP restores a dropped object.'],
-            ['ALTER SHARE ... ADD ACCOUNTS', 'That adds consumers to a share.'],
+            [
+              'ALTER DATABASE ... CLONE',
+              'This makes a copy of a database inside one account. It does not switch anything over.',
+            ],
+            ['UNDROP DATABASE', 'This brings back a dropped database. It does not promote a copy.'],
+            [
+              'ALTER SHARE ... ADD ACCOUNTS',
+              'This lets another account read shared data. It does not promote a copy.',
+            ],
           ],
         },
         {
@@ -119,11 +194,18 @@ area({
           q: 'How is replication different from data sharing?',
           alt: 'Which statement about replication versus sharing is true?',
           answer: 'Replication physically copies data to another account',
-          why: "Shares point at the provider's data. Replicas are real copies.",
+          hint: 'One of the two makes a second set of the data.',
+          why: 'Replication makes a real second copy in another account. Sharing lets the other account read your original data.',
           wrong: [
-            ['Sharing copies data, replication does not', 'It is the reverse: sharing copies nothing.'],
-            ['Both copy nothing', 'Replication does copy data.'],
-            ['Replication only works inside one account', 'Replication is between accounts.'],
+            [
+              'Sharing copies data, replication does not',
+              'It is the other way round. Sharing copies nothing, and replication does copy.',
+            ],
+            ['Both copy nothing', 'Replication does copy data, which is why it costs storage and transfer.'],
+            [
+              'Replication only works inside one account',
+              'Replication is for copying between separate accounts. It is not limited to one.',
+            ],
           ],
         },
         {
@@ -131,11 +213,18 @@ area({
           type: 'fill',
           q: 'ALTER FAILOVER GROUP fg ___;  -- promote in target',
           answer: 'PRIMARY',
-          why: 'PRIMARY promotes it.',
+          hint: 'The word names what the backup becomes.',
+          why: 'This makes the group in the backup account the main one. You run it there when you need to switch.',
           wrong: [
-            ['PROMOTE', 'PROMOTE is not the keyword.'],
-            ['RESUME', 'RESUME restarts scheduled refreshes.'],
-            ['CLONE', 'CLONE makes a copy; it promotes nothing.'],
+            [
+              'PROMOTE',
+              'It sounds right, but Snowflake does not use this word in the command. It would fail.',
+            ],
+            [
+              'RESUME',
+              'This restarts the scheduled updates after they were paused. It does not switch anything over.',
+            ],
+            ['CLONE', 'This makes a copy of something. It does not change which side is the main one.'],
           ],
         },
         {
@@ -143,11 +232,15 @@ area({
           type: 'fill',
           q: 'CREATE DATABASE db_copy AS ___ OF org.acct1.db;',
           answer: 'REPLICA',
-          why: 'AS REPLICA OF creates a secondary database.',
+          hint: 'The new database is a copy kept in step with one in another account.',
+          why: 'The word that creates a copy of a database from another account. You can update it later to get new data.',
           wrong: [
-            ['CLONE', 'CLONE works inside one account.'],
-            ['SHARE', 'Shares use CREATE DATABASE ... FROM SHARE.'],
-            ['MIRROR', 'MIRROR is not a keyword.'],
+            ['CLONE', 'This makes an instant copy inside one account. It cannot reach another account.'],
+            [
+              'SHARE',
+              'This is for creating a database from data another account shares with you. It does not make your own copy.',
+            ],
+            ['MIRROR', 'Snowflake does not use this word. The command would fail.'],
           ],
         },
         {
@@ -160,7 +253,8 @@ area({
             'Refresh the secondary',
             'Promote it when the primary fails',
           ],
-          why: 'Create, copy, refresh, promote.',
+          hint: 'You cannot promote something that has not been created and filled.',
+          why: 'Set up the group on the main side, create the copy on the other, fill it, and promote it only when trouble hits.',
         },
         {
           id: 'repp0',
@@ -168,11 +262,21 @@ area({
           q: 'What is this?',
           picture: D.repl,
           answer: 'Replication',
-          why: 'A real copy in another region, refreshed.',
+          hint: 'Two regions, and data that travels and gets updated.',
+          why: 'A real copy of a database kept in another account and updated now and then. The picture shows the data being copied across.',
           wrong: [
-            ['Direct share', 'A direct share copies nothing.'],
-            ['Zero-copy clone', 'A clone stays in the same account and copies nothing.'],
-            ['External table', 'An external table points at files in storage.'],
+            [
+              'Direct share',
+              'Lets another account read your data where it is. Nothing is copied, so the picture would not show a second database.',
+            ],
+            [
+              'Zero-copy clone',
+              'An instant copy inside one account that shares the same stored files. It does not travel between regions.',
+            ],
+            [
+              'External table',
+              'A table that reads files sitting in cloud storage. It is not a copy of a database.',
+            ],
           ],
         },
         {
@@ -185,7 +289,8 @@ area({
             'Replication stays within one organization.',
             'Replicas can refresh on a schedule.',
           ],
-          why: 'A secondary is read-only until it is promoted.',
+          hint: 'What can you do with a copy before it takes over?',
+          why: 'A copy cannot be changed. It only accepts changes after you promote it to be the main one.',
         },
         {
           id: 'rep-spot1',
@@ -197,7 +302,8 @@ area({
             'Client Redirect keeps one connection URL.',
             'Replication costs include data transfer.',
           ],
-          why: 'Only a failover group can be promoted.',
+          hint: 'Two kinds of group have similar names. Only one can take over.',
+          why: 'A replication group only gives you a copy to read. Switching over needs a failover group.',
         },
         {
           id: 'rep-spot2',
@@ -209,7 +315,8 @@ area({
             'A replica is a real copy of the data.',
             'A share does not copy data.',
           ],
-          why: 'Database replication works on every edition.',
+          hint: 'Separate copying data from switching over.',
+          why: 'Every edition can copy a database. It is switching over that needs Business Critical.',
         },
       ],
     },
@@ -223,11 +330,15 @@ area({
           q: 'How much data is copied to a consumer in a direct share?',
           alt: 'A provider shares a 5 TB database in the same region. How much is duplicated?',
           answer: 'None',
-          why: 'Sharing is metadata only, so changes appear right away.',
+          hint: 'Sharing is about permission to look, not about moving files.',
+          why: 'A direct share lets the other account read your data where it already is. Nothing is copied.',
           wrong: [
-            ['All 5 TB', 'Sharing copies none of it.'],
-            ['Only new rows', 'Not even new rows are copied.'],
-            ['A compressed copy', 'No copy of any kind is made.'],
+            ['All 5 TB', 'The other account does not get its own set of the data. It reads yours.'],
+            [
+              'Only new rows',
+              'New rows are not copied either. They simply become visible because it is the same data.',
+            ],
+            ['A compressed copy', 'There is no smaller or packed copy. Sharing makes no copy at all.'],
           ],
         },
         {
@@ -235,11 +346,18 @@ area({
           q: 'In a normal share, who pays for the compute to query the data?',
           alt: 'Your customer runs heavy queries on your shared tables. Whose credits?',
           answer: 'The consumer',
-          why: 'Provider pays storage, consumer pays compute.',
+          hint: 'Ask who is running the query, and on whose warehouse.',
+          why: 'The account receiving the share runs queries on its own warehouse, so it pays for them. The owner pays to store the data.',
           wrong: [
-            ['The provider', "The provider pays storage, not the consumer's queries."],
-            ['Split evenly', 'Costs are not split.'],
-            ['Snowflake', 'Snowflake does not cover compute.'],
+            [
+              'The provider',
+              "The owner of the data pays for storing it. The other account's queries are not on the owner's bill.",
+            ],
+            ['Split evenly', 'Snowflake does not divide the bill. The side that runs the query pays for it.'],
+            [
+              'Snowflake',
+              'Snowflake does not give away computing for shared data. Someone on one side pays.',
+            ],
           ],
         },
         {
@@ -247,11 +365,21 @@ area({
           q: 'How do you share data with someone who has no Snowflake account?',
           alt: 'Your client has no Snowflake account but needs your shared data. What do you create?',
           answer: 'Reader account',
-          why: 'A reader account is a managed account for non-Snowflake customers.',
+          hint: 'The owner has to create somewhere for that person to sign in.',
+          why: 'An account you create and manage for someone who is not a Snowflake customer. They sign in to it to read what you share.',
           wrong: [
-            ['Failover group', 'A failover group is for switching to a backup account.'],
-            ['Database role', 'A database role groups privileges.'],
-            ['External stage', 'An external stage points at cloud files.'],
+            [
+              'Failover group',
+              'A set of things copied to another of your own accounts for backup. It does not give outsiders access.',
+            ],
+            [
+              'Database role',
+              'A bundle of permissions inside one database. It cannot give access to someone with no account.',
+            ],
+            [
+              'External stage',
+              'A file area pointing at cloud storage. It holds files and does not give anyone a way into your data.',
+            ],
           ],
         },
         {
@@ -259,11 +387,12 @@ area({
           q: 'Who pays compute used in a reader account?',
           alt: 'A reader account runs queries. Who is billed?',
           answer: 'The provider',
-          why: 'The provider created it and pays for it.',
+          hint: 'The person using a reader account is not a Snowflake customer.',
+          why: 'The data owner created the reader account, so the owner pays for its computing. The person reading is not billed by Snowflake.',
           wrong: [
-            ['The reader', 'A reader account has no billing of its own.'],
-            ['Nobody', 'Compute is always billed to someone.'],
-            ['The cloud vendor', 'The cloud vendor does not pay.'],
+            ['The reader', 'The reader has no bill from Snowflake, because they are not a customer.'],
+            ['Nobody', 'Running queries always costs credits. Someone has to pay them.'],
+            ['The cloud vendor', 'The company hosting the cloud does not pay your Snowflake usage.'],
           ],
         },
         {
@@ -271,10 +400,17 @@ area({
           q: 'Which TWO are true for a consumer of shared data?',
           alt: 'Pick the TWO correct statements about an imported database.',
           answer: ['It is read-only', 'One database can be created per share'],
-          why: 'No writes, clones or Time Travel on imported data.',
+          hint: "The receiver is looking at someone else's data.",
+          why: 'The receiver can read but not change the data. They can make only one database from each share.',
           wrong: [
-            ['It can be cloned', 'Shared objects cannot be cloned.'],
-            ['Time Travel works on it', 'Time Travel does not work on shared data.'],
+            [
+              'It can be cloned',
+              'Cloning means making an instant copy of an object. It is not allowed on shared data.',
+            ],
+            [
+              'Time Travel works on it',
+              'Looking at how data was in the past is not available on data shared with you. Only the owner has that history.',
+            ],
           ],
         },
         {
@@ -282,11 +418,15 @@ area({
           q: 'Which kind of view can be added to a share by default?',
           alt: 'You want to share a filtered view and hide its definition. Which view type?',
           answer: 'Secure view',
-          why: 'Shares expect secure views, which hide the definition and underlying data.',
+          hint: 'One kind of view hides how it was built.',
+          why: 'A view that hides its own query and the tables behind it. Snowflake expects this kind in shares.',
           wrong: [
-            ['Standard view', 'Standard views are not shareable by default.'],
-            ['Temporary view', 'Temporary views vanish with the session.'],
-            ['Any view', 'Only secure views qualify by default.'],
+            [
+              'Standard view',
+              'An ordinary view can show details about the tables behind it. It is not allowed in a share by default.',
+            ],
+            ['Temporary view', 'A view that lasts only for your session. It cannot be shared.'],
+            ['Any view', 'Not every kind of view is accepted. By default only the protected kind is.'],
           ],
         },
         {
@@ -294,10 +434,17 @@ area({
           q: 'A consumer is in a different region. Which works? Choose TWO.',
           alt: 'How can you get shared data to another region? Pick TWO.',
           answer: ['A listing with auto-fulfillment', 'Replicate the database, then share'],
-          why: 'Direct shares are same-region only.',
+          hint: 'A direct share stays in one region, so something has to get the data there.',
+          why: 'Either publish a listing that copies the data to their region for you, or copy the database there and share that copy.',
           wrong: [
-            ['A direct share as is', 'Direct shares work only within one region.'],
-            ['A temporary table clone', 'A temporary clone lasts one session and cannot be shared.'],
+            [
+              'A direct share as is',
+              'A direct share only reaches accounts in the same region. It would not get across.',
+            ],
+            [
+              'A temporary table clone',
+              'A temporary clone is a short-lived copy in your own account. It cannot be shared or sent to another region.',
+            ],
           ],
         },
         {
@@ -305,11 +452,15 @@ area({
           q: 'Which role creates shares by default?',
           alt: 'Who can run CREATE SHARE out of the box?',
           answer: 'ACCOUNTADMIN',
-          why: 'ACCOUNTADMIN, or a role granted CREATE SHARE.',
+          hint: 'By default only the most powerful account role can do this.',
+          why: 'The top administrator role in an account. It can create shares, and can let another role do it.',
           wrong: [
-            ['PUBLIC', 'PUBLIC cannot create shares.'],
-            ['SYSADMIN', 'SYSADMIN lacks that privilege by default.'],
-            ['USERADMIN', 'USERADMIN is for users and roles.'],
+            ['PUBLIC', 'The role every user has. It has very little power and cannot create shares.'],
+            [
+              'SYSADMIN',
+              'The role that creates warehouses and databases. It cannot create shares unless someone grants that.',
+            ],
+            ['USERADMIN', 'The role that manages users and roles. Sharing data is not part of its job.'],
           ],
         },
         {
@@ -317,11 +468,21 @@ area({
           q: 'Which command adds a consumer to a share?',
           alt: 'The share is built. How do you let account XY12345 in?',
           answer: 'ALTER SHARE ... ADD ACCOUNTS',
-          why: 'Grant objects to the share, then add accounts to it.',
+          hint: 'You are changing the share itself.',
+          why: 'This adds another account to the list allowed to read the share. You grant the data to the share first.',
           wrong: [
-            ['GRANT ROLE ... TO ACCOUNT', 'Accounts are not granted through roles.'],
-            ['ALTER ACCOUNT ... ADD SHARE', 'That is not a command.'],
-            ['CREATE USER ... IN SHARE', 'Users are not added to shares.'],
+            [
+              'GRANT ROLE ... TO ACCOUNT',
+              'Roles are given to users and other roles inside one account. They cannot be given to another account.',
+            ],
+            [
+              'ALTER ACCOUNT ... ADD SHARE',
+              "This is not a Snowflake command. Accounts are added from the share's side.",
+            ],
+            [
+              'CREATE USER ... IN SHARE',
+              'This is not a Snowflake command. Shares are given to accounts, not to individual users.',
+            ],
           ],
         },
         {
@@ -329,11 +490,15 @@ area({
           q: 'The provider adds rows to a shared table. When does the consumer see them?',
           alt: 'How fresh is data in a direct share?',
           answer: 'Right away',
-          why: "Consumers query the provider's live data.",
+          hint: 'Remember whether the receiver has its own copy.',
+          why: "The receiver reads the owner's live data, so new rows are visible at once.",
           wrong: [
-            ['After a nightly refresh', 'There is no copy that needs refreshing.'],
-            ['When the consumer re-imports', 'Nothing is re-imported; they read the live data.'],
-            ['After 24 hours', 'There is no delay.'],
+            ['After a nightly refresh', 'Nothing needs to be updated overnight, because there is no copy.'],
+            [
+              'When the consumer re-imports',
+              'The receiver does not have to set anything up again. Their database already points at your data.',
+            ],
+            ['After 24 hours', 'There is no waiting period. Changes show up immediately.'],
           ],
         },
         {
@@ -341,11 +506,21 @@ area({
           type: 'fill',
           q: 'GRANT SELECT ON TABLE t TO ___ s;',
           answer: 'SHARE',
-          why: 'Privileges are granted to the share.',
+          hint: 'Permissions on the table go to the thing that other accounts receive.',
+          why: 'You give the permission to the share itself. Accounts added to the share can then read the table.',
           wrong: [
-            ['ROLE', 'ROLE grants stay inside your account.'],
-            ['USER', "You cannot grant a table to a share's user."],
-            ['ACCOUNT', 'Accounts are added to the share; grants go TO SHARE.'],
+            [
+              'ROLE',
+              'A role is a set of permissions for people in your own account. It does not reach another account.',
+            ],
+            [
+              'USER',
+              'A user is one sign-in. You cannot hand a table to someone in another account this way.',
+            ],
+            [
+              'ACCOUNT',
+              'Accounts are added to the share in a separate step. Permissions on tables are given to the share.',
+            ],
           ],
         },
         {
@@ -353,11 +528,15 @@ area({
           type: 'fill',
           q: 'CREATE DATABASE d FROM ___ provider.s;',
           answer: 'SHARE',
-          why: 'The consumer creates one database from the share.',
+          hint: 'The new database is built from what the provider sent you.',
+          why: "The receiver creates a database from the share. It gives a read-only window into the owner's data.",
           wrong: [
-            ['STAGE', 'A stage holds files.'],
-            ['REPLICA', 'Replicas use AS REPLICA OF.'],
-            ['LISTING FILE', 'That is not valid syntax.'],
+            ['STAGE', 'A stage is a holding spot for files. You cannot create a database from one here.'],
+            [
+              'REPLICA',
+              'This wording creates your own copy of a database for backup. It is not how you accept a share.',
+            ],
+            ['LISTING FILE', 'This is not valid wording. The command would fail.'],
           ],
         },
         {
@@ -370,7 +549,8 @@ area({
             'Add the consumer account',
             'Consumer creates a database from it',
           ],
-          why: 'Provider builds, consumer mounts.',
+          hint: 'The receiver can only act after being added.',
+          why: 'The owner creates the share, puts data in it and adds the account. The receiver then makes a database from it.',
         },
         {
           id: 'shrp0',
@@ -378,11 +558,21 @@ area({
           q: 'What is this?',
           picture: D.share,
           answer: 'Secure Data Sharing',
-          why: 'The consumer reads the provider data without a copy.',
+          hint: 'Look for the note that says nothing is duplicated.',
+          why: 'Lets another account read your data without copying it. That matches the picture.',
           wrong: [
-            ['Database replication', 'Replication copies the data; sharing does not.'],
-            ['PUT and GET', 'PUT and GET move files to and from your computer.'],
-            ['Snowpipe', 'Snowpipe loads new files.'],
+            [
+              'Database replication',
+              'Makes a real second copy in another account. The picture says there is no copy.',
+            ],
+            [
+              'PUT and GET',
+              'The commands that move files between your computer and a stage. They do not give another account access.',
+            ],
+            [
+              'Snowpipe',
+              'The service that loads new files into tables. It does not share data between accounts.',
+            ],
           ],
         },
         {
@@ -395,7 +585,8 @@ area({
             'The provider pays for storage.',
             "The provider's changes show up right away.",
           ],
-          why: 'Only metadata is shared. Nothing is copied.',
+          hint: 'Think about where the data sits after you share it.',
+          why: 'Nothing moves to the receiver. They only get permission to read your data where it is.',
         },
         {
           id: 'shr-spot1',
@@ -407,7 +598,8 @@ area({
             'Privileges are granted to the share.',
             'A consumer creates one database from a share.',
           ],
-          why: 'Shared data is read-only.',
+          hint: 'Who owns shared data?',
+          why: 'Data shared with you is read-only. Only the owner can change it.',
         },
         {
           id: 'shr-spot2',
@@ -419,7 +611,8 @@ area({
             'A secure view hides its definition.',
             'A consumer cannot share imported data again.',
           ],
-          why: 'A direct share works within one region.',
+          hint: 'One of these claims something can cross regions on its own.',
+          why: 'A direct share only works within one region. Reaching another region needs a listing or a copy.',
         },
       ],
     },

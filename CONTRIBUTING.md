@@ -14,6 +14,8 @@ One file per exam area in `public/content/`. Each file holds topics, and each to
 
 Add it to the `questions` list of the topic it belongs to. Every question needs an `id` that no other question has; the pattern is the topic id plus a number. **Never change or reuse an id**, because saved progress is stored under it.
 
+In `why` and each wrong option's note, say in plain words what the option is and why it is or is not the answer, in about two short sentences.
+
 Multiple choice (no `type`):
 
 ```js
@@ -22,6 +24,7 @@ Multiple choice (no `type`):
   q: 'Which command uploads a file to a stage?',
   alt: 'You want a local file in a stage. What do you run?', // optional: shown when the question comes back
   answer: 'PUT',                                            // or a list, for "Choose TWO"
+  hint: 'Which way is the file going?',                      // optional: else the topic tip is shown
   why: 'PUT uploads from your machine into a stage.',
   wrong: [
     ['GET', 'GET downloads.'],
