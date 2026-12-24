@@ -202,7 +202,7 @@ area({
         },
         {
           id: 'cache16',
-          q: 'Where does Query Profile show how much data came from the warehouse cache?',
+          q: 'Which Query Profile statistic shows how much data came from the warehouse cache?',
           alt: 'Which statistic shows warehouse cache use?',
           answer: 'Percentage scanned from cache',
           why: 'A higher share means less reading from remote storage.',
@@ -397,7 +397,7 @@ area({
           wrong: [
             ['RANK', 'RANK gives ties the same number.'],
             ['DENSE_RANK', 'DENSE_RANK also gives ties the same number.'],
-            ['Neither', 'One of these does.'],
+            ['NTILE', 'NTILE puts rows into buckets, so many rows share a number.'],
           ],
         },
         {
@@ -431,7 +431,7 @@ area({
           answer: 'ALTER TABLE t ADD SEARCH OPTIMIZATION',
           why: 'It costs storage and serverless maintenance.',
           wrong: [
-            ['CREATE SEARCH INDEX ON t', 'Snowflake has no such index.'],
+            ['CREATE SEARCH INDEX ON t', 'That is not Snowflake syntax.'],
             ['ALTER WAREHOUSE SET SEARCH = TRUE', 'It is set on the table.'],
             ['ALTER TABLE t CLUSTER BY (c)', 'That sets a clustering key.'],
           ],
@@ -443,7 +443,7 @@ area({
           answer: 'ALTER TABLE t CLUSTER BY (c)',
           why: 'Automatic Clustering then maintains it.',
           wrong: [
-            ['CREATE INDEX ON t(c)', 'Standard tables do not use indexes like this.'],
+            ['CREATE INDEX ON t(c)', 'An index is a separate lookup aid. It does not set a clustering key.'],
             ['ALTER TABLE t SORT BY c', 'That is not the syntax.'],
             ['ALTER WAREHOUSE SET CLUSTER_KEY', 'Keys belong to tables.'],
           ],
@@ -583,7 +583,7 @@ area({
         {
           id: 'perf22',
           q: 'Why put ETL and dashboard queries on separate warehouses?',
-          alt: 'What is a workload management best practice?',
+          alt: 'ETL jobs and dashboards share one warehouse. Why give each its own?',
           answer: 'To group similar workloads and size each one',
           why: 'Different workloads need different sizes and settings.',
           wrong: [
@@ -710,7 +710,7 @@ area({
         {
           id: 'semi2',
           q: 'How do you read key city inside VARIANT column v?',
-          alt: 'Which path syntax is right?',
+          alt: 'VARIANT column v holds {"city": "Rome"}. How do you read the city?',
           answer: 'v:city',
           why: 'Colon for the first level, then dots.',
           wrong: [
@@ -865,7 +865,7 @@ area({
         {
           id: 'semi15',
           q: 'What does OUTER => TRUE do in FLATTEN?',
-          alt: 'How do you keep rows whose array is empty?',
+          alt: 'You add OUTER => TRUE to FLATTEN. What happens to a row whose array is empty?',
           answer: 'Keeps the row even with nothing to expand',
           why: 'Without it, empty arrays drop out.',
           wrong: [
@@ -882,7 +882,7 @@ area({
           why: 'RECURSIVE goes into sub-elements.',
           wrong: [
             ['OUTER => TRUE', 'It keeps empty rows.'],
-            ['MODE => SHALLOW', 'That is not an option.'],
+            ['MODE => SHALLOW', 'MODE only takes OBJECT, ARRAY or BOTH.'],
             ['DEPTH => ALL', 'That is not an option.'],
           ],
         },
@@ -937,7 +937,7 @@ area({
         {
           id: 'semi21',
           q: 'A JSON field is explicitly null. What is it in a VARIANT?',
-          alt: 'How does a JSON null differ from SQL NULL?',
+          alt: 'You load {"email": null} into a VARIANT column. What is stored for email?',
           answer: 'A JSON null value, not SQL NULL',
           why: 'IS_NULL_VALUE tests for a JSON null.',
           wrong: [
@@ -984,8 +984,8 @@ area({
         },
         {
           id: 'semi25',
-          q: 'How are elements from a flattened array usually cast?',
-          alt: 'v.value is a VARIANT. How do you get a number?',
+          q: 'A FLATTEN has the alias f. How do you cast each element to a number?',
+          alt: 'f.value is a VARIANT. How do you get a number?',
           answer: 'f.value::number',
           why: 'Double colon casts a VARIANT to a SQL type.',
           wrong: [
@@ -1164,7 +1164,7 @@ area({
         },
         {
           id: 'uns4',
-          q: 'Which URL type is permanent but still requires privileges on the stage?',
+          q: 'Which function makes a permanent URL that still requires privileges on the stage?',
           alt: 'You need a long-lived file link that still respects stage permissions. Which function?',
           answer: 'BUILD_STAGE_FILE_URL',
           hint: 'Permanent means it never expires, and Snowflake still checks who you are.',
@@ -1331,7 +1331,7 @@ area({
         },
         {
           id: 'uns13',
-          q: 'Which URL is best for sharing a file through a secure view without giving stage access?',
+          q: 'Which function makes the best URL for sharing a file through a secure view without giving stage access?',
           alt: 'A consumer of a view needs a short-lived file link. Which function?',
           answer: 'BUILD_SCOPED_FILE_URL',
           hint: 'The person reading the view should get a link without any stage permission.',

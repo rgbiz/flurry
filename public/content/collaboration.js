@@ -333,7 +333,7 @@ area({
           hint: 'Sharing is about permission to look, not about moving files.',
           why: 'A direct share lets the other account read your data where it already is. Nothing is copied.',
           wrong: [
-            ['All 5 TB', 'The other account does not get its own set of the data. It reads yours.'],
+            ['All of it', 'The other account does not get its own set of the data. It reads yours.'],
             [
               'Only new rows',
               'New rows are not copied either. They simply become visible because it is the same data.',
@@ -504,7 +504,7 @@ area({
         {
           id: 'shrb0',
           type: 'fill',
-          q: 'GRANT SELECT ON TABLE t TO ___ s;',
+          q: 'GRANT SELECT ON TABLE orders TO ___ sales_out;  -- for another company',
           answer: 'SHARE',
           hint: 'Permissions on the table go to the thing that other accounts receive.',
           why: 'You give the permission to the share itself. Accounts added to the share can then read the table.',
@@ -526,7 +526,7 @@ area({
         {
           id: 'shrb1',
           type: 'fill',
-          q: 'CREATE DATABASE d FROM ___ provider.s;',
+          q: 'CREATE DATABASE sales_data FROM ___ provider_acct.sales_out;',
           answer: 'SHARE',
           hint: 'The new database is built from what the provider sent you.',
           why: "The receiver creates a database from the share. It gives a read-only window into the owner's data.",
@@ -609,7 +609,7 @@ area({
           trueLines: [
             'The provider pays for a reader account.',
             'A secure view hides its definition.',
-            'A consumer cannot share imported data again.',
+            'A consumer cannot clone shared data.',
           ],
           hint: 'One of these claims something can cross regions on its own.',
           why: 'A direct share only works within one region. Reaching another region needs a listing or a copy.',
@@ -699,8 +699,8 @@ area({
           answer: 'Nothing extra',
           why: 'The clone points to the same micro-partitions until data changes.',
           wrong: [
-            ['2 TB', 'A clone copies no data when created.'],
-            ['1 TB', 'Nothing is duplicated, so no extra terabyte.'],
+            ['The same size again', 'A clone copies no data when created.'],
+            ['Half the size', 'Nothing is duplicated, not even part of the table.'],
             ['The Fail-safe amount only', 'Cloning adds no Fail-safe charge by itself.'],
           ],
         },
@@ -722,9 +722,9 @@ area({
           answer: "BEFORE (STATEMENT => '<query id>')",
           why: 'BEFORE STATEMENT gives the state just before that query.',
           wrong: [
-            ['AT (OFFSET => 0)', 'An offset of 0 means now, after the bad update.'],
+            ['AT (OFFSET => 0)', 'An offset of 0 means now, after the bad change.'],
             ['UNDROP (STATEMENT)', 'UNDROP restores dropped objects, not changed rows.'],
-            ["SINCE '<query id>'", 'SINCE is not a clause.'],
+            ["SINCE '<query id>'", 'SINCE is not a Time Travel clause.'],
           ],
         },
         {
@@ -837,11 +837,11 @@ area({
     {
       id: 'mkt',
       name: 'Marketplace and apps',
-      tip: 'The data or app goes to the consumer.',
+      tip: 'A listing offers data or an app. The app is installed in the consumer account; shared data is read in place.',
       questions: [
         {
           id: 'mkt0',
-          q: 'Where do you find public datasets and apps to get in Snowflake?',
+          q: 'Where in Snowflake do you find public datasets and apps to use?',
           alt: 'You want third-party weather data without a pipeline. Where?',
           answer: 'Snowflake Marketplace',
           why: 'Providers publish listings there.',
@@ -912,13 +912,14 @@ area({
         },
         {
           id: 'mkt6',
-          q: 'Can a consumer re-share data received in a share to outside companies?',
-          alt: 'May you pass a share you received on to another organization?',
+          q: 'Can you pass data you received in a direct share on to a company outside your organization?',
+          alt: 'A provider gave you a direct share. May you re-share it with another organization?',
           answer: 'No',
-          why: "Imported shares can't be reshared outside.",
+          hint: 'Think about how far borrowed data can travel.',
+          why: 'A direct share cannot be re-shared to another organization. Newer releases do allow re-sharing inside your own organization, and listings can go further if the provider allows it.',
           wrong: [
-            ['Yes, always', 'Shared data cannot be passed on.'],
-            ['Only with PUBLIC', 'No role allows re-sharing.'],
+            ['Yes, with anyone', 'Re-sharing a direct share stops at your own organization.'],
+            ['Only with PUBLIC', 'No role gets around this. The limit is on the share itself.'],
             ['Only after cloning', 'Shared data cannot be cloned.'],
           ],
         },

@@ -23,7 +23,7 @@ area({
         },
         {
           id: 'rol1',
-          q: 'Which role should own custom role hierarchies?',
+          q: 'Which system role should sit above your custom role hierarchies?',
           alt: 'Custom roles should roll up to which system role?',
           answer: 'SYSADMIN',
           why: 'Then SYSADMIN can manage their objects.',
@@ -181,12 +181,12 @@ area({
         },
         {
           id: 'rol14',
-          q: 'Which grant also covers tables created later in a schema?',
+          q: 'Which grant gives access to tables that will be created later in a schema?',
           alt: 'How do you give SELECT on tables that do not exist yet?',
           answer: 'A future grant',
           why: 'GRANT ... ON FUTURE TABLES IN SCHEMA applies to new tables.',
           wrong: [
-            ['A grant on ALL TABLES', 'ALL covers only tables that exist now.'],
+            ['A grant on ALL TABLES', 'A plain ALL grant covers only tables that exist now.'],
             ['A grant to PUBLIC', 'That is about who gets it, not which tables.'],
             ['A secondary role', 'It does not create grants.'],
           ],
@@ -218,7 +218,7 @@ area({
         {
           id: 'rol17',
           q: 'What does USE SECONDARY ROLES ALL do?',
-          alt: 'How can one session use the privileges of all your roles?',
+          alt: 'You run USE SECONDARY ROLES ALL. What does it change in your session?',
           answer: 'Activates all your granted roles for access checks',
           why: 'The primary role still authorizes CREATE statements.',
           wrong: [
@@ -433,7 +433,7 @@ area({
         },
         {
           id: 'auth5',
-          q: 'Where can you find who logged in and failed logins?',
+          q: 'Where can you see successful and failed logins?',
           alt: 'Audit failed sign-ins: which view?',
           answer: 'LOGIN_HISTORY',
           why: 'LOGIN_HISTORY records login attempts.',
@@ -494,7 +494,7 @@ area({
         {
           id: 'auth10',
           q: 'What can SCIM be used for?',
-          alt: 'How can an identity provider manage Snowflake users automatically?',
+          alt: 'Your identity provider supports SCIM. What can it automate in Snowflake?',
           answer: 'Provisioning users and roles',
           why: 'SCIM keeps users and groups in step with your identity provider.',
           wrong: [
@@ -506,13 +506,13 @@ area({
         {
           id: 'auth11',
           q: 'Where is the private key kept in key-pair authentication?',
-          alt: 'With key pairs, who holds the private key?',
-          answer: 'By the client that connects',
+          alt: 'With key pairs, where should the private key stay?',
+          answer: 'With the client that connects',
           why: 'The public key is set on the user; the client signs with the private key.',
           wrong: [
             ['In the Snowflake user record', 'Snowflake stores only the public key.'],
             ['In the shared database', 'Keys are not stored as data there.'],
-            ['By Snowflake Support', 'Nobody else should have it.'],
+            ['With Snowflake Support', 'Nobody else should have it.'],
           ],
         },
         {
@@ -553,7 +553,7 @@ area({
         },
         {
           id: 'auth15',
-          q: 'Which can a network policy check?',
+          q: 'What can a network policy check?',
           alt: 'What does a network policy decide on?',
           answer: 'Where the connection comes from',
           why: 'Policies allow or block network origins such as IP ranges.',
@@ -565,10 +565,10 @@ area({
         },
         {
           id: 'auth16',
-          q: 'Which parameter level of logging decides how much your functions and procedures record?',
-          alt: 'What controls the detail of logs from your code?',
+          q: 'Which parameter sets how detailed the logs from your functions and procedures are?',
+          alt: 'You want only warnings and errors logged from your code. Which parameter do you set?',
           answer: 'LOG_LEVEL',
-          why: 'LOG_LEVEL and TRACE_LEVEL control what reaches the event table.',
+          why: 'It sets how severe a log message must be to be saved in the event table.',
           wrong: [
             ['QUERY_TAG', 'It labels queries.'],
             ['TIMEZONE', 'It changes time display.'],
@@ -578,7 +578,7 @@ area({
         {
           id: 'auth-spot0',
           type: 'spot',
-          q: 'Tap the false line about network rules.',
+          q: 'Tap the false line about network policies and logins.',
           falseLine: 'In a network policy, an allowed IP wins over a blocked one.',
           trueLines: [
             'Network policies can limit IP ranges.',
@@ -602,7 +602,7 @@ area({
         {
           id: 'auth-spot2',
           type: 'spot',
-          q: 'Tap the false line about single sign-on.',
+          q: 'Tap the false line about signing in.',
           falseLine: 'With Okta SSO, Snowflake is the identity provider.',
           trueLines: [
             'MFA adds a second factor.',
@@ -659,7 +659,7 @@ area({
           q: 'Which view shows who read which columns?',
           alt: 'An auditor asks who accessed the SSN column. Where?',
           answer: 'ACCESS_HISTORY',
-          why: 'Access history is Enterprise+.',
+          why: 'It records which columns each query read. It needs Enterprise or higher.',
           wrong: [
             ['LOGIN_HISTORY', 'That shows logins.'],
             ['WAREHOUSE_METERING_HISTORY', 'That shows warehouse credits.'],
@@ -729,7 +729,7 @@ area({
         {
           id: 'gov9',
           q: 'Does dynamic data masking change the stored data?',
-          alt: 'What happens to the data when a masking policy applies?',
+          alt: 'A masking policy hides a column. Are the stored values changed?',
           answer: 'No, values are masked when the query runs',
           why: 'What you see depends on the policy and your role.',
           wrong: [
@@ -753,8 +753,8 @@ area({
         {
           id: 'gov11',
           q: 'A tag is set on a table. What do its columns get?',
-          alt: 'How do tags move down the hierarchy?',
-          answer: 'They inherit the tag',
+          alt: 'You tag a table and leave its columns alone. What do the columns get?',
+          answer: 'The same tag, by inheritance',
           why: 'Tags are inherited from account to database, schema, table and column.',
           wrong: [
             ['Nothing', 'Tags are inherited by child objects.'],
@@ -767,7 +767,7 @@ area({
           q: 'Which feature finds columns that likely hold personal data?',
           alt: 'You need to discover sensitive columns automatically. What helps?',
           answer: 'Sensitive data classification',
-          why: 'Classification suggests tags for sensitive columns.',
+          why: 'Classification scans your columns and can tag the sensitive ones.',
           wrong: [
             ['Search optimization', 'It speeds up lookups.'],
             ['Automatic clustering', 'It reorganizes data.'],
@@ -866,7 +866,7 @@ area({
           q: 'Tap the false line about tags and history.',
           falseLine: 'Tags cannot be used with masking policies.',
           trueLines: [
-            'Classification suggests tags for sensitive columns.',
+            'Classification can tag sensitive columns.',
             'Columns can inherit tags from their table.',
             'Access history shows who read what.',
           ],
@@ -917,8 +917,8 @@ area({
         },
         {
           id: 'mon2',
-          q: 'Which TWO make up storage you pay for?',
-          alt: 'Pick TWO things counted in storage cost.',
+          q: 'Besides active data, which TWO count toward the storage you pay for?',
+          alt: 'Pick TWO things included in storage cost.',
           answer: ['Time Travel data', 'Fail-safe data'],
           why: 'Historical data is stored and billed.',
           wrong: [
@@ -928,7 +928,7 @@ area({
         },
         {
           id: 'mon3',
-          q: 'Which can cover spending on serverless features?',
+          q: 'Which can track spending on serverless features?',
           alt: 'Resource monitors miss Snowpipe cost. What tracks it?',
           answer: 'Budgets',
           why: 'Resource monitors cover warehouses only.',
@@ -1113,8 +1113,8 @@ area({
           answer: 'Information Schema query history',
           why: 'Information Schema is real time but keeps a shorter history.',
           wrong: [
-            ['ACCOUNT_USAGE views', 'They can lag by up to hours.'],
-            ['ORGANIZATION_USAGE views', 'They lag even more.'],
+            ['ACCOUNT_USAGE views', 'They can lag by 45 minutes to a few hours.'],
+            ['ORGANIZATION_USAGE views', 'They cover every account in the organization and can lag too.'],
             ['WAREHOUSE_METERING_HISTORY', 'It shows credits, not each query.'],
           ],
         },
@@ -1182,7 +1182,7 @@ area({
           wrong: [
             ['Standard', 'Standard does not include it.'],
             ['Enterprise', 'Enterprise does not include it.'],
-            ['It needs no edition', 'It does need a specific edition.'],
+            ['Any edition', 'It needs a specific edition.'],
           ],
         },
         {
@@ -1272,7 +1272,7 @@ area({
         {
           id: 'enc9',
           q: 'What does periodic rekeying require?',
-          alt: 'Yearly re-encryption needs which edition?',
+          alt: 'You want old data re-encrypted every year. What do you need?',
           answer: 'Enterprise or higher',
           why: 'Rekeying re-encrypts old data with new keys.',
           wrong: [
@@ -1284,7 +1284,7 @@ area({
         {
           id: 'enc10',
           q: 'After a key is rotated, what is the old key used for?',
-          alt: 'What happens to a retired key?',
+          alt: 'What is a retired key still used for?',
           answer: 'Only to decrypt older data',
           why: 'Rotation limits how much data one key protects.',
           wrong: [
@@ -1296,7 +1296,7 @@ area({
         {
           id: 'encb0',
           type: 'fill',
-          q: "CREATE STAGE s ENCRYPTION = (TYPE = '___');  -- server-side only",
+          q: "CREATE STAGE my_stage ENCRYPTION = (TYPE = '___');  -- server-side only",
           answer: 'SNOWFLAKE_SSE',
           why: 'SSE is server-side encryption.',
           wrong: [

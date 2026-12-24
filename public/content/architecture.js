@@ -83,7 +83,7 @@ area({
         {
           id: 'arc6',
           q: 'When are cloud services charges actually billed?',
-          alt: 'Cloud services usage is free up to what?',
+          alt: 'At what point do you start paying for cloud services?',
           answer: 'Above 10% of daily warehouse credits',
           why: 'Only the amount over 10% of daily compute is charged.',
           wrong: [
@@ -94,7 +94,7 @@ area({
         },
         {
           id: 'arc7',
-          q: 'What is the order from top to bottom?',
+          q: 'How are Snowflake objects nested, from top to bottom?',
           alt: 'Which hierarchy is right?',
           answer: 'Organization, account, database, schema, table',
           why: 'Accounts sit in an organization; databases hold schemas.',
@@ -145,7 +145,7 @@ area({
           q: 'Which role can create a new account in an organization?',
           alt: 'You need another Snowflake account. Which role can create it?',
           answer: 'ORGADMIN',
-          why: 'Creating accounts is an organization admin task: ORGADMIN, with GLOBALORGADMIN taking over in newer organizations.',
+          why: 'Creating accounts is an organization admin task. ORGADMIN is the older role; Snowflake now recommends GLOBALORGADMIN for organizations with several accounts.',
           wrong: [
             ['ACCOUNTADMIN', 'It runs one account and cannot create new ones.'],
             ['SYSADMIN', 'It manages warehouses and databases inside an account.'],
@@ -383,7 +383,7 @@ area({
         {
           id: 'mp4',
           q: 'Which clustering depth is better?',
-          alt: 'Depth 2 versus depth 40: which is well clustered?',
+          alt: 'You compare depth 2 with depth 40. Which is the sign of good clustering?',
           answer: 'A lower depth',
           why: 'Lower depth means less overlap.',
           wrong: [
@@ -455,13 +455,13 @@ area({
         {
           id: 'mp10',
           q: 'Automatic Clustering runs on which compute?',
-          alt: 'What pays for background reclustering?',
-          answer: 'Snowflake serverless compute, billed in credits',
+          alt: 'What does the work of background reclustering?',
+          answer: 'Compute that Snowflake manages, billed in credits',
           why: 'Once a clustering key is set, Snowflake reclusters in the background.',
           wrong: [
             ['Your active warehouse', 'It does not use your warehouses.'],
             ['It is free', 'It uses credits.'],
-            ['The cloud services layer at no charge', 'It is a billed serverless feature.'],
+            ['The cloud services layer at no charge', 'Reclustering is billed. It is not a free service.'],
           ],
         },
         {
@@ -469,7 +469,7 @@ area({
           q: 'Which column is usually a poor clustering key?',
           alt: 'Which choice of clustering key works badly on its own?',
           answer: 'A column with a unique value in every row',
-          why: 'Very high cardinality makes clustering costly for little benefit.',
+          why: 'With too many different values, rows are hard to group, so clustering usually costs more for less benefit.',
           wrong: [
             ['A date column that queries filter on', 'That is a common good choice.'],
             ['A region column that queries filter on', 'Filtering on it benefits from clustering.'],
@@ -533,7 +533,7 @@ area({
           trueLines: [
             'Reclustering uses credits.',
             'Clustering keys suit very large tables.',
-            'A very high cardinality column makes a costly clustering key.',
+            'A column with a unique value in every row is usually a poor clustering key.',
           ],
           why: 'Lower depth means less overlap, so better pruning.',
         },
@@ -595,9 +595,9 @@ area({
         {
           id: 'tbl4',
           q: 'How is a secure view different from a standard view?',
-          alt: 'Why use a secure view?',
-          answer: 'Its definition and underlying data are hidden',
-          why: 'Some optimizations are turned off to prevent leaks.',
+          alt: 'What does a secure view do that a standard view does not?',
+          answer: 'It hides its definition from unauthorized users',
+          why: 'Only the owning role sees the definition. Some optimizations are also turned off so hidden rows cannot leak.',
           wrong: [
             ['It is always faster', 'Secure views are often a bit slower.'],
             ['It stores its own data', 'No view stores data unless materialized.'],
@@ -606,7 +606,7 @@ area({
         },
         {
           id: 'tbl5',
-          q: 'Which table format keeps data in open files in your own storage?',
+          q: 'Which table type can keep its data in an open format in your own storage?',
           alt: 'You need other engines to read the same tables. Which table type?',
           answer: 'Iceberg table',
           why: 'Iceberg is an open table format.',
@@ -805,7 +805,7 @@ area({
         },
         {
           id: 'tool1',
-          q: 'Which is the command-line tool family?',
+          q: 'Which of these is a command-line tool?',
           alt: 'You script deployments from a terminal. What do you use?',
           answer: 'Snowflake CLI',
           why: 'Snowflake CLI (snow), with SnowSQL as the older client.',
@@ -927,7 +927,7 @@ area({
           q: 'What lets UDF or procedure code call an outside website?',
           alt: 'Python code in Snowflake must reach an external API. What do you create?',
           answer: 'External access integration',
-          why: 'It pairs a network rule with secrets.',
+          why: 'It lists the allowed network locations and any secrets the code may use.',
           wrong: [
             ['Storage integration', 'A storage integration is for cloud storage.'],
             ['Reader account', 'A reader account is for sharing.'],
@@ -1012,7 +1012,7 @@ area({
         {
           id: 'tool18',
           q: 'What does the Snowflake extension for VS Code let you do?',
-          alt: 'What is an IDE integration for?',
+          alt: 'What does connecting VS Code to Snowflake let you do?',
           answer: 'Write and run Snowflake SQL from the editor',
           why: 'The editor connects to your account.',
           wrong: [
@@ -1049,14 +1049,14 @@ area({
         },
         {
           id: 'tool21',
-          q: 'Snowpark DataFrames are lazily evaluated. What does that mean?',
+          q: 'Snowpark DataFrames are lazily evaluated. When does the work run?',
           alt: 'When does a Snowpark transformation actually run?',
           answer: 'Only when an action such as collect() is called',
           why: 'Snowflake can then run the whole chain as one operation.',
           wrong: [
-            ['Each line runs as soon as it is written', 'Transformations are only recorded at first.'],
-            ['Results are cached forever', 'Laziness is not caching.'],
-            ['It runs only at night', 'There is no such schedule.'],
+            ['As soon as each line is written', 'Transformations are only recorded at first.'],
+            ['When the session starts', 'Starting a session runs none of your DataFrame work.'],
+            ['Only at night', 'There is no such schedule.'],
           ],
         },
         {
@@ -1076,7 +1076,7 @@ area({
           q: 'Which Cortex function labels text as positive or negative?',
           alt: 'You want the tone of customer reviews. Which function?',
           answer: 'AI_SENTIMENT',
-          why: 'AI_SENTIMENT labels text positive, negative, neutral or mixed.',
+          why: 'AI_SENTIMENT labels text positive, negative, neutral, mixed or unknown.',
           wrong: [
             ['AI_TRANSLATE', 'It changes the language.'],
             ['FLATTEN', 'It expands arrays into rows.'],
@@ -1124,7 +1124,7 @@ area({
           q: 'When you call a Cortex AI function on a table, where is the data processed?',
           alt: 'You use Cortex on your data. Where is it processed?',
           answer: 'Inside Snowflake, under its governance',
-          why: 'Cortex functions run within Snowflake.',
+          why: 'Snowflake runs the models itself. If cross-region inference is on, the processing may happen in another region.',
           wrong: [
             ['It is exported to a public website', 'You do not move the data out.'],
             ['On your laptop', 'The function runs server side.'],
@@ -1236,8 +1236,8 @@ area({
       questions: [
         {
           id: 'wh0',
-          q: 'How is warehouse compute billed?',
-          alt: 'A warehouse starts, runs 10 seconds, then suspends. What is the billing rule?',
+          q: 'How is a standard warehouse billed?',
+          alt: 'A standard warehouse starts, runs 10 seconds, then suspends. What is the billing rule?',
           answer: 'Per second, 60 second minimum per start',
           hint: 'You pay for time running, with a small minimum.',
           why: 'You pay for each second the warehouse, your computing power, is running. Each time it starts, at least one minute is charged.',
@@ -1354,7 +1354,7 @@ area({
         {
           id: 'wh7',
           q: 'What unit is AUTO_SUSPEND set in?',
-          alt: 'AUTO_SUSPEND = 300 means what?',
+          alt: 'In AUTO_SUSPEND = 300, what unit is the 300?',
           answer: 'Seconds',
           hint: 'It is the same unit used for the billing minimum.',
           why: 'The number you set is how many seconds of idle time pass before the warehouse stops. 300 means five minutes.',
@@ -1594,7 +1594,7 @@ area({
         {
           id: 'whb1',
           type: 'fill',
-          q: "ALTER WAREHOUSE wh SET WAREHOUSE_SIZE = '___';  -- 4 credits/hr",
+          q: "ALTER WAREHOUSE wh SET WAREHOUSE_SIZE = '___';  -- 4 credits/hr on Gen1",
           answer: 'MEDIUM',
           hint: 'Sizes go 1, 2, 4, 8 credits an hour.',
           why: 'The third size up from the smallest. It costs 4 credits for each hour it runs.',
@@ -1633,7 +1633,7 @@ area({
         {
           id: 'wh-spot0',
           type: 'spot',
-          q: 'Tap the false line about credits.',
+          q: 'Tap the false line about Gen1 standard warehouse credits.',
           falseLine: 'Each size up adds one credit per hour.',
           trueLines: [
             'XS uses 1 credit per hour.',
@@ -1767,11 +1767,11 @@ area({
         },
         {
           id: 'whs5',
-          q: 'A 3-cluster Medium warehouse has all clusters running for an hour. Credits used?',
-          alt: 'Medium is 4 credits an hour. Three clusters for one hour costs?',
+          q: 'A 3-cluster Medium Gen1 warehouse has all clusters running for an hour. Credits used?',
+          alt: 'A Medium Gen1 warehouse is 4 credits an hour. Three clusters for one hour costs?',
           answer: '12',
           hint: 'Find the cost of one, then count how many are running.',
-          why: 'A Medium costs 4 credits an hour and three are running, so 3 times 4 is 12.',
+          why: 'A Medium Gen1 warehouse costs 4 credits an hour and three are running, so 3 times 4 is 12.',
           wrong: [
             ['4', 'This is the cost of one copy for an hour. Three were running.'],
             ['8', 'This is the cost of two copies. Three were running.'],
@@ -1903,7 +1903,7 @@ area({
           wrong: [
             [
               'STATEMENT_TIMEOUT_IN_SECONDS',
-              'This limits how long a statement may run once it starts, not how long it waits.',
+              'This cancels statements that take too long to run. It is not the setting for the queue.',
             ],
             ['AUTO_SUSPEND', 'This stops an idle warehouse. It cancels no statements.'],
             [
@@ -2044,7 +2044,7 @@ area({
           answer: 'CALL cleanup();',
           why: 'Procedures use CALL. Functions are used inside SELECT.',
           wrong: [
-            ['SELECT cleanup();', 'SELECT calls functions, not procedures.'],
+            ['SELECT cleanup();', 'Calling it by name in a SELECT list works for functions, not procedures.'],
             ['EXEC FUNCTION cleanup;', 'That is not a command.'],
             ['RUN cleanup;', 'There is no RUN command for this.'],
           ],
@@ -2056,7 +2056,7 @@ area({
           answer: 'A user-defined function',
           why: 'UDFs return values inside queries.',
           wrong: [
-            ['A stored procedure', 'A procedure cannot be used inside a SELECT.'],
+            ['A stored procedure', 'A procedure cannot give a value for each row of a SELECT.'],
             ['A task', 'A task runs SQL on a schedule.'],
             ['A stream', 'A stream tracks table changes.'],
           ],
@@ -2111,7 +2111,7 @@ area({
         {
           id: 'sp6',
           q: 'What does a UDTF return?',
-          alt: 'Which function type goes in FROM TABLE(...)?',
+          alt: 'You call a UDTF in FROM TABLE(...). What do you get back?',
           answer: 'A set of rows (a table)',
           why: 'A table function can return many rows.',
           wrong: [
@@ -2123,7 +2123,7 @@ area({
         {
           id: 'sp7',
           q: 'Why mark a UDF as SECURE?',
-          alt: 'You share a function but want its code hidden. What do you do?',
+          alt: 'You share a function with others. Why make it SECURE?',
           answer: 'To hide its definition from others',
           why: 'Secure UDFs protect the logic, at some cost to optimization.',
           wrong: [
@@ -2244,13 +2244,13 @@ area({
           id: 'sp-spot0',
           type: 'spot',
           q: 'Tap the false line about procedures and functions.',
-          falseLine: 'You call a stored procedure inside a SELECT.',
+          falseLine: 'A stored procedure can give a value for each row of a SELECT.',
           trueLines: [
             'A UDF returns a value in a query.',
             'A table function can return many rows.',
             'A procedure can change data.',
           ],
-          why: 'Procedures run with CALL. Functions sit inside SELECT.',
+          why: 'Giving a value per row is a job for a function. Procedures are normally run on their own with CALL.',
         },
         {
           id: 'sp-spot1',

@@ -263,7 +263,7 @@ area({
         {
           id: 'stg13',
           q: 'Can you query a staged CSV without loading it?',
-          alt: 'How do you peek at columns in a staged file?',
+          alt: 'Can you look at the columns in a staged file before loading it?',
           answer: 'Yes, with SELECT $1, $2 FROM @stage',
           hint: 'Snowflake can peek inside a file before you commit it to a table.',
           why: 'You can run a query straight against the file and pick columns by their position. Nothing has to be loaded first.',
@@ -326,9 +326,9 @@ area({
         {
           id: 'stgb0',
           type: 'fill',
-          q: 'PUT file://sales.csv ___ sales;',
+          q: 'PUT file:///tmp/sales.csv ___sales;',
           answer: '@%',
-          hint: 'Which symbol means "the stage that belongs to this table"?',
+          hint: 'You want the built-in stage of the sales table. Which symbol means that?',
           why: 'The percent sign after @ means the file area built into a table. Here that is the one belonging to the sales table.',
           wrong: [
             ['@~', 'The tilde means your own personal file area. It is not tied to the sales table.'],
@@ -342,7 +342,7 @@ area({
         {
           id: 'stgb1',
           type: 'fill',
-          q: "CREATE STAGE s URL='s3://b/p' ___ = my_int;",
+          q: "CREATE STAGE sales_files URL='s3://my-bucket/sales/' ___ = my_s3_login;",
           answer: 'STORAGE_INTEGRATION',
           hint: 'Which object holds the sign-in to cloud storage?',
           why: "The setting that names the saved object holding Snowflake's sign-in to your cloud storage. With it, no keys go in the stage.",
@@ -440,7 +440,7 @@ area({
         {
           id: 'cpy0',
           q: 'What is the default ON_ERROR behavior for a bulk COPY INTO table?',
-          alt: 'A bulk load hits a bad row and you set nothing. What happens?',
+          alt: 'A bulk load hits a bad row and you set nothing. Which ON_ERROR value applies?',
           answer: 'ABORT_STATEMENT',
           why: 'Bulk COPY aborts by default. Snowpipe defaults to SKIP_FILE.',
           wrong: [
@@ -549,7 +549,7 @@ area({
         {
           id: 'cpy9',
           q: 'Why create a named file format?',
-          alt: 'Many loads share the same CSV settings. What saves repeating them?',
+          alt: 'Many loads share the same CSV settings. Why save them as a named file format?',
           answer: 'To reuse parsing settings across loads',
           why: 'A file format object stores delimiter, header and similar settings.',
           wrong: [
@@ -599,7 +599,7 @@ area({
           q: 'Which unload option splits output files by a column value?',
           alt: 'You want exported files grouped by date. What do you use?',
           answer: 'PARTITION BY',
-          why: 'PARTITION BY writes files into paths by the expression.',
+          why: 'PARTITION BY puts rows into separate files and folders based on a value, such as one folder per date.',
           wrong: [
             ['CLUSTER BY', 'That defines a clustering key on a table.'],
             ['GROUP BY only', 'Grouping does not name output paths.'],
@@ -671,7 +671,7 @@ area({
           q: 'Which option loads Parquet columns into table columns by their names?',
           alt: 'Columns are in a different order in the file. What helps?',
           answer: 'MATCH_BY_COLUMN_NAME',
-          why: 'It maps semi-structured fields to same-named columns.',
+          why: 'It matches each column in the file to the table column with the same name, so the order does not matter.',
           wrong: [
             ['SKIP_HEADER', 'That is for CSV lines.'],
             ['STRIP_OUTER_ARRAY', 'That is for JSON arrays.'],
@@ -698,14 +698,14 @@ area({
           why: 'Size and file count affect how fast it loads.',
           wrong: [
             ['Snowflake serverless compute', 'That is Snowpipe.'],
-            ['Only cloud services', 'Loading needs a warehouse.'],
+            ['Only cloud services', 'A bulk COPY needs a warehouse.'],
             ['The client computer', 'The client just sends the command.'],
           ],
         },
         {
           id: 'cpyb0',
           type: 'fill',
-          q: "COPY INTO t FROM @s ___ = 'CONTINUE';",
+          q: "COPY INTO orders FROM @order_files ___ = 'CONTINUE';",
           answer: 'ON_ERROR',
           why: 'ON_ERROR controls what a bad row does.',
           wrong: [
@@ -731,12 +731,12 @@ area({
           type: 'order',
           q: 'Load safely',
           steps: [
-            'Define the file format',
-            'Stage the files',
+            'Put the files in a stage',
             'Run COPY with VALIDATION_MODE',
+            'Fix any errors it reports',
             'Run the real COPY',
           ],
-          why: 'Check before you load.',
+          why: 'The files must be in a stage before COPY can read them. VALIDATION_MODE then checks them without loading, so you can fix problems before the real load.',
         },
         {
           id: 'cpyp0',
@@ -880,7 +880,7 @@ area({
         {
           id: 'pipe7',
           q: 'What does ALTER PIPE ... REFRESH do?',
-          alt: 'Files arrived before the pipe was set up. How do you queue them?',
+          alt: 'Files arrived before the pipe was set up, so you run ALTER PIPE ... REFRESH. What does it do?',
           answer: 'Queues recently staged files that were not loaded',
           why: 'It covers files staged within the last 7 days.',
           wrong: [
@@ -928,7 +928,7 @@ area({
         {
           id: 'pipe11',
           q: 'What does the Snowflake Connector for Spark do?',
-          alt: 'How do Spark jobs work with Snowflake data?',
+          alt: 'A Spark job needs Snowflake data. What does the Spark connector do for it?',
           answer: 'Reads and writes data between Spark and Snowflake',
           why: 'It moves data in both directions.',
           wrong: [
@@ -1000,7 +1000,7 @@ area({
         {
           id: 'pipeb0',
           type: 'fill',
-          q: 'CREATE PIPE p ___ = TRUE AS COPY INTO t FROM @s;',
+          q: 'CREATE PIPE load_orders ___ = TRUE AS COPY INTO orders FROM @order_files;',
           answer: 'AUTO_INGEST',
           why: 'AUTO_INGEST uses cloud event notifications.',
           wrong: [
@@ -1068,7 +1068,7 @@ area({
         {
           id: 'str0',
           q: 'What does a stream on a table record?',
-          alt: 'You need only the rows changed since last run. What do you create?',
+          alt: 'You create a stream on a table. What does it keep track of?',
           answer: 'Changes (inserts, updates, deletes)',
           why: 'A stream tracks change data using an offset.',
           wrong: [
@@ -1092,7 +1092,7 @@ area({
         {
           id: 'str2',
           q: 'What is the state of a newly created task?',
-          alt: 'You created a task and nothing runs. Why?',
+          alt: 'You just created a task and did nothing else. What state is it in?',
           answer: 'Suspended until you resume it',
           why: 'Run ALTER TASK ... RESUME.',
           wrong: [
@@ -1151,7 +1151,7 @@ area({
         {
           id: 'str7',
           q: 'What does an append-only stream record?',
-          alt: 'You only care about new rows. Which stream type?',
+          alt: 'You create a stream with APPEND_ONLY = TRUE. What does it capture?',
           answer: 'Inserted rows only',
           why: 'Append-only streams are simpler when data is only added.',
           wrong: [
@@ -1175,7 +1175,7 @@ area({
         {
           id: 'str9',
           q: 'What happens if a stream is not consumed for too long?',
-          alt: 'Why can a stream stop being readable?',
+          alt: 'Nothing uses a stream for months. What happens to it?',
           answer: 'It becomes stale and must be recreated',
           why: 'Consume streams within the data retention window.',
           wrong: [
@@ -1293,9 +1293,10 @@ area({
         {
           id: 'strb1',
           type: 'fill',
-          q: 'ALTER TASK t ___;',
+          q: 'ALTER TASK nightly_load ___;',
           answer: 'RESUME',
-          why: 'Tasks start suspended.',
+          hint: 'A new task starts switched off. Which word switches it on?',
+          why: 'A new task starts suspended, which means switched off. RESUME switches it on so that it can run.',
           wrong: [
             ['START', 'START is not ALTER TASK syntax.'],
             ['ENABLE', 'ENABLE is not ALTER TASK syntax.'],
