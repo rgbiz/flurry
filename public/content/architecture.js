@@ -396,7 +396,7 @@ area({
         },
         {
           id: 'mp6',
-          q: 'Does Snowflake enforce PRIMARY KEY on standard tables?',
+          q: 'You insert a duplicate PRIMARY KEY into a standard table. What happens?',
           alt: 'You insert a duplicate primary key into a standard table. Result?',
           answer: 'It is accepted: primary keys are not enforced',
           why: 'Standard tables enforce NOT NULL and CHECK, not primary, unique or foreign keys.',
@@ -1112,7 +1112,7 @@ area({
         {
           id: 'tool27',
           q: 'When you call a Cortex AI function on a table, where is the data processed?',
-          alt: 'Using Cortex, does your data leave Snowflake?',
+          alt: 'You use Cortex on your data. Where is it processed?',
           answer: 'Inside Snowflake, under its governance',
           why: 'Cortex functions run within Snowflake.',
           wrong: [

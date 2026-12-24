@@ -669,7 +669,7 @@ area({
         {
           id: 'pipe1',
           q: 'Which compute does Snowpipe use?',
-          alt: 'Do you size a warehouse for Snowpipe?',
+          alt: 'Snowpipe loads a file. Whose compute runs it?',
           answer: 'Snowflake-managed serverless compute',
           why: 'Snowpipe is serverless.',
           wrong: [
@@ -940,7 +940,7 @@ area({
         {
           id: 'str1',
           q: "When does a stream's offset move forward?",
-          alt: 'You only SELECT from a stream. Does it empty?',
+          alt: 'You only SELECT from a stream. When does it actually empty?',
           answer: 'When used in a committed DML statement',
           why: 'Reading alone does not consume a stream.',
           wrong: [

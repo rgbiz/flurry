@@ -35,7 +35,7 @@ area({
         {
           id: 'rep2',
           q: 'Before failover, a secondary database is:',
-          alt: "Can you write to a replica that hasn't been promoted?",
+          alt: 'Before it is promoted, what can you do with a replica?',
           answer: 'Read-only',
           why: 'Secondaries are read-only until promoted.',
           wrong: [
@@ -537,7 +537,7 @@ area({
         {
           id: 'tt9',
           q: 'After cloning, you update the clone. What happens to the source?',
-          alt: 'Dev edits a cloned table. Does production change?',
+          alt: 'Dev edits a cloned table. What happens to production?',
           answer: 'Nothing, they are independent',
           why: 'Changes write new micro-partitions for the clone only.',
           wrong: [

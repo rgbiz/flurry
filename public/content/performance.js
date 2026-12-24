@@ -179,7 +179,7 @@ area({
         {
           id: 'cache14',
           q: 'What happens to the warehouse cache when new clusters start?',
-          alt: 'Does a newly added cluster have cached data?',
+          alt: 'A cluster was just added. What is in its cache?',
           answer: 'It starts with an empty cache',
           why: 'The cache fills as the cluster runs queries.',
           wrong: [
@@ -251,7 +251,7 @@ area({
         {
           id: 'cache20',
           q: 'A query reruns with the same text after the table changed. What happens?',
-          alt: 'Data changed since the last run. Is the cached result used?',
+          alt: 'The data changed since your last run. What does the same query do?',
           answer: 'It runs again',
           why: 'Cache reuse requires unchanged underlying data.',
           wrong: [
@@ -889,7 +889,7 @@ area({
         {
           id: 'semi17',
           q: 'Which function tells you the type stored in a VARIANT value?',
-          alt: 'Is this value a string or an array?',
+          alt: 'Which function tells you if a value is a string or an array?',
           answer: 'TYPEOF',
           why: 'TYPEOF returns the JSON type name.',
           wrong: [

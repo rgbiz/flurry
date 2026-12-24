@@ -1164,7 +1164,7 @@ area({
         {
           id: 'enc0',
           q: 'Which data does Snowflake encrypt at rest by default?',
-          alt: 'Do you need to turn encryption on for tables?',
+          alt: 'Which of your data is encrypted if you change no settings?',
           answer: 'All of it, automatically',
           why: 'Encryption at rest and in transit is always on.',
           wrong: [
