@@ -279,18 +279,6 @@ area({
           ],
         },
         {
-          id: 'rolm0',
-          type: 'match',
-          pairs: [
-            ['SYSADMIN', 'Warehouses and databases'],
-            ['USERADMIN', 'Users and roles'],
-            ['SECURITYADMIN', 'Manage grants'],
-            ['PUBLIC', 'Everyone'],
-            ['ACCOUNTADMIN', 'Top of the account'],
-          ],
-          why: 'SYSADMIN runs warehouses and databases, USERADMIN users and roles, SECURITYADMIN grants. Everyone has PUBLIC.',
-        },
-        {
           id: 'rolb0',
           type: 'fill',
           q: '___ ROLE analyst TO USER rob;',
@@ -551,17 +539,6 @@ area({
             ['AUTOCOMMIT', 'It controls transactions.'],
           ],
         },
-        {
-          id: 'authm0',
-          type: 'match',
-          pairs: [
-            ['Network policy', 'IP rules'],
-            ['SSO', 'Identity provider'],
-            ['Key pair', 'Service accounts'],
-            ['MFA', 'Second factor'],
-          ],
-          why: 'Network policies are IP rules, SSO uses your identity provider, key pairs suit service accounts, MFA adds a second factor.',
-        },
       ],
     },
     {
@@ -772,17 +749,6 @@ area({
             ['A user’s password', 'Passwords have their own policies.'],
             ['A stage', 'Stages hold files.'],
           ],
-        },
-        {
-          id: 'govm0',
-          type: 'match',
-          pairs: [
-            ['Masking policy', 'Hide column values'],
-            ['Row access policy', 'Hide rows'],
-            ['Object tag', 'Label data'],
-            ['Access history', 'Who read what'],
-          ],
-          why: 'Masking hides values, row access hides rows, tags label data, access history shows who read what.',
         },
         {
           id: 'govp0',
@@ -1044,17 +1010,6 @@ area({
             ['WAREHOUSE_METERING_HISTORY', 'It shows credits, not each query.'],
           ],
         },
-        {
-          id: 'monm0',
-          type: 'match',
-          pairs: [
-            ['ACCOUNT_USAGE', 'One year history'],
-            ['INFORMATION_SCHEMA', 'No delay'],
-            ['Budget', 'Serverless spend'],
-            ['Resource monitor', 'Warehouse spend'],
-          ],
-          why: 'ACCOUNT_USAGE keeps a year but lags; INFORMATION_SCHEMA is immediate. Budgets cover serverless, resource monitors cover warehouses.',
-        },
       ],
     },
     {
@@ -1193,17 +1148,6 @@ area({
             ['It is emailed to the admin', 'Keys are never sent out.'],
             ['Nothing; old data is deleted', 'The data stays readable.'],
           ],
-        },
-        {
-          id: 'encm0',
-          type: 'match',
-          pairs: [
-            ['AES-256', 'Data at rest'],
-            ['TLS', 'Data in transit'],
-            ['Tri-Secret Secure', 'Your key + theirs'],
-            ['Rekeying', 'Re-encrypt old data'],
-          ],
-          why: 'AES-256 protects stored data, TLS protects data moving, Tri-Secret Secure adds your key, rekeying re-encrypts old data.',
         },
         {
           id: 'encb0',

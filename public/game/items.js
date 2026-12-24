@@ -6,13 +6,12 @@ const TOPICS = [],
   ITEM = {},
   BY = {},
   TIPS = {};
-const TYPES = { match: 'm', fill: 'b', order: 'o', picture: 'p' }; // no type = multiple choice ('c')
+const TYPES = { fill: 'b', order: 'o', picture: 'p' }; // no type = multiple choice ('c')
 const DOMAINS = AREAS.map(a => [a.name, a.weight, a.topics.map(t => t.id)]);
 
 function toItem(q, topic) {
   const type = q.type ? TYPES[q.type] : 'c';
   const item = { id: q.id, type, t: topic.id, why: q.why };
-  if (type === 'm') return { ...item, pairs: q.pairs };
   if (type === 'o') return { ...item, s: q.q, steps: q.steps };
   return {
     ...item,

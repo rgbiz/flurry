@@ -206,18 +206,6 @@ area({
           ],
         },
         {
-          id: 'stgm0',
-          type: 'match',
-          pairs: [
-            ['@~', 'User stage'],
-            ['@%orders', 'Table stage'],
-            ['@my_stage', 'Named stage'],
-            ['PUT', 'Upload file'],
-            ['GET', 'Download file'],
-          ],
-          why: '@~ is your own user stage, @%table belongs to one table and @name is a stage you created. PUT goes up, GET comes down.',
-        },
-        {
           id: 'stgb0',
           type: 'fill',
           q: 'PUT file://sales.csv ___ sales;',
@@ -539,18 +527,6 @@ area({
           ],
         },
         {
-          id: 'cpym0',
-          type: 'match',
-          pairs: [
-            ['Bulk COPY history', '64 days'],
-            ['Snowpipe history', '14 days'],
-            ['PURGE', 'Delete after load'],
-            ['FORCE', 'Load again'],
-            ['VALIDATION_MODE', 'Dry run'],
-          ],
-          why: 'Bulk COPY remembers files for 64 days, Snowpipe for 14. PURGE deletes after loading, FORCE reloads, VALIDATION_MODE only checks.',
-        },
-        {
           id: 'cpyb0',
           type: 'fill',
           q: "COPY INTO t FROM @s ___ = 'CONTINUE';",
@@ -810,17 +786,6 @@ area({
           ],
         },
         {
-          id: 'pipem0',
-          type: 'match',
-          pairs: [
-            ['Snowpipe', 'Files as they arrive'],
-            ['Snowpipe Streaming', 'Rows, no files'],
-            ['Bulk COPY', 'Your warehouse'],
-            ['Kafka connector', 'Topics to tables'],
-          ],
-          why: 'Snowpipe loads files as they land, Streaming sends rows with no files, bulk COPY uses your warehouse.',
-        },
-        {
           id: 'pipeb0',
           type: 'fill',
           q: 'CREATE PIPE p ___ = TRUE AS COPY INTO t FROM @s;',
@@ -1054,17 +1019,6 @@ area({
             ['MONITOR USAGE', 'It views usage.'],
             ['APPLY MASKING POLICY', 'It applies masks.'],
           ],
-        },
-        {
-          id: 'strm0',
-          type: 'match',
-          pairs: [
-            ['Stream', 'Tracks changes'],
-            ['Task', 'Runs on a schedule'],
-            ['Dynamic table', 'Target lag'],
-            ['RESUME', 'Start a new task'],
-          ],
-          why: 'Streams track changes, tasks run on a schedule, dynamic tables keep to a target lag, and new tasks need RESUME.',
         },
         {
           id: 'strb0',

@@ -54,12 +54,6 @@ for (const area of AREAS)
       count++;
       if (!q.id || ids.has(q.id)) fail(here, 'id is missing or used twice');
       ids.add(q.id);
-      if (q.type === 'match') {
-        const pairs = q.pairs || [];
-        if (pairs.length < 2 || pairs.some(p => p.length !== 2)) fail(here, 'needs 2 or more pairs');
-        if (repeats(pairs.map(p => p[0])) || repeats(pairs.map(p => p[1]))) fail(here, 'a pair side repeats');
-        continue;
-      }
       if (!q.q) fail(here, 'has no question text');
       if (q.type === 'order') {
         if (!(q.steps?.length >= 2)) fail(here, 'needs 2 or more steps');

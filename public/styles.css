@@ -502,10 +502,6 @@ h2 {
 .opt.gone {
   opacity: 0.25;
 }
-.opt.matched {
-  opacity: 0.3;
-  border-color: var(--line);
-}
 .opt svg {
   max-width: 220px;
   width: 100%;
@@ -527,15 +523,6 @@ h2 {
   75% {
     transform: translateX(7px);
   }
-}
-.pairs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 18px;
-}
-.pairs .opt {
-  min-height: 64px;
-  font-size: 15px;
 }
 .code {
   font-family: ui-monospace, Menlo, monospace;

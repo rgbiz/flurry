@@ -37,9 +37,6 @@ The other types:
 // Fill the blank: put ___ in the text
 { id: 'stg91', type: 'fill', q: '___ @my_stage;', answer: 'LIST', why: '...', wrong: [['SHOW', '...']] },
 
-// Match the pairs
-{ id: 'stg92', type: 'match', pairs: [['@~', 'User stage'], ['@%t', 'Table stage']], why: '...' },
-
 // Put in order: list the steps in the right order
 { id: 'stg93', type: 'order', q: 'Order a file load.', steps: ['PUT', 'COPY INTO', 'SELECT'], why: '...' },
 

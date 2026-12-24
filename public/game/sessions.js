@@ -35,7 +35,7 @@ function ten(first) {
         }
       }
     };
-  const all = allItems().filter(o => o.type !== 'm');
+  const all = allItems();
   add(first);
   add(shuffle(all.filter(isDue)).slice(0, 5));
   add(freshSpread(all, 10));
@@ -59,12 +59,8 @@ function lessonFor(style) {
     );
   if (style === 'new')
     return ten(
-      freshSpread(
-        allItems().filter(o => o.type !== 'm'),
-        10,
-      ),
+      freshSpread(allItems(), 10),
     );
-  if (style === 'match') return ten(ofType(['m'], 3));
   if (style === 'pic') return ten(ofType(['p'], 5));
   if (style === 'fill') return ten(ofType(['b', 'o'], 6));
   return ten([]);

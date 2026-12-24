@@ -127,17 +127,6 @@ area({
           ],
         },
         {
-          id: 'repm0',
-          type: 'match',
-          pairs: [
-            ['Replication group', 'Read-only copy'],
-            ['Failover group', 'Can be promoted'],
-            ['Client Redirect', 'Same connection URL'],
-            ['Refresh', 'Bring replica up to date'],
-          ],
-          why: 'Replication groups give read-only copies; failover groups can be promoted. Client Redirect keeps the URL the same.',
-        },
-        {
           id: 'repb0',
           type: 'fill',
           q: 'ALTER FAILOVER GROUP fg ___;  -- promote in target',
@@ -310,17 +299,6 @@ area({
             ['When the consumer re-imports', 'Nothing is re-imported; they read the live data.'],
             ['After 24 hours', 'There is no delay.'],
           ],
-        },
-        {
-          id: 'shrm0',
-          type: 'match',
-          pairs: [
-            ['Provider', 'Pays storage'],
-            ['Consumer', 'Pays query compute'],
-            ['Reader account', 'No Snowflake account'],
-            ['Secure view', 'Hides definition'],
-          ],
-          why: 'The provider pays storage and the consumer pays compute. A reader account is for people without Snowflake.',
         },
         {
           id: 'shrb0',
@@ -497,17 +475,6 @@ area({
           ],
         },
         {
-          id: 'ttm0',
-          type: 'match',
-          pairs: [
-            ['Time Travel', 'Self-service history'],
-            ['Fail-safe', 'Snowflake Support only'],
-            ['UNDROP', 'Restore dropped object'],
-            ['CLONE', 'No-copy duplicate'],
-          ],
-          why: 'Time Travel is self-service, Fail-safe is Snowflake Support only, UNDROP restores, CLONE duplicates without copying.',
-        },
-        {
           id: 'ttb0',
           type: 'fill',
           q: 'SELECT * FROM t AT (___ => -3600);',
@@ -653,17 +620,6 @@ area({
             ['Only with PUBLIC', 'No role allows re-sharing.'],
             ['Only after cloning', 'Shared data cannot be cloned.'],
           ],
-        },
-        {
-          id: 'mktm0',
-          type: 'match',
-          pairs: [
-            ['Marketplace', 'Public listings'],
-            ['Private listing', 'Chosen accounts'],
-            ['Native App', 'Runs in consumer account'],
-            ['Clean room', 'No raw rows'],
-          ],
-          why: 'Marketplace has public listings, private listings go to chosen accounts, Native Apps run in the consumer account.',
         },
       ],
     },

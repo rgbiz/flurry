@@ -261,18 +261,6 @@ area({
           ],
         },
         {
-          id: 'arcm0',
-          type: 'match',
-          pairs: [
-            ['Cloud services', 'Optimizer'],
-            ['Compute', 'Warehouses'],
-            ['Storage', 'Micro-partitions'],
-            ['Business Critical', 'HIPAA'],
-            ['Enterprise', 'Masking'],
-          ],
-          why: 'Cloud services optimizes, warehouses compute, storage holds micro-partitions. HIPAA needs Business Critical, masking needs Enterprise.',
-        },
-        {
           id: 'arco0',
           type: 'order',
           q: 'Editions, lowest to highest',
@@ -453,17 +441,6 @@ area({
             ['The warehouse that loaded it', 'That is not partition metadata.'],
             ['Its row access policy', 'Policies are defined on tables and views.'],
           ],
-        },
-        {
-          id: 'mpm0',
-          type: 'match',
-          pairs: [
-            ['Pruning', 'Skips partitions'],
-            ['Clustering key', 'Keeps related rows together'],
-            ['Low depth', 'Well clustered'],
-            ['Immutable', 'Never edited in place'],
-          ],
-          why: 'Pruning skips partitions, a clustering key keeps related rows together, low depth is good, and partitions never change in place.',
         },
         {
           id: 'mpp0',
@@ -688,17 +665,6 @@ area({
             ['CREATE TABLE new CLONE old', 'A clone includes the data.'],
             ['INSERT INTO new SELECT * FROM old', 'The table would have to exist already.'],
           ],
-        },
-        {
-          id: 'tblm0',
-          type: 'match',
-          pairs: [
-            ['Temporary', 'Session only'],
-            ['Transient', 'No Fail-safe, persists'],
-            ['External', 'Files in your cloud'],
-            ['Materialized view', 'Stored results'],
-          ],
-          why: 'Temporary lasts a session, transient stays without Fail-safe, external reads your files, a materialized view stores results.',
         },
       ],
     },
@@ -1107,18 +1073,6 @@ area({
             ['LIST', 'It lists files in a stage.'],
           ],
         },
-        {
-          id: 'toolm0',
-          type: 'match',
-          pairs: [
-            ['Snowsight', 'Web UI'],
-            ['Snowpark', 'DataFrames'],
-            ['Streamlit', 'Data apps'],
-            ['Cortex Analyst', 'Text to SQL'],
-            ['Cortex Search', 'Text retrieval'],
-          ],
-          why: 'Snowsight is the web UI, Snowpark is DataFrames, Streamlit builds apps, Cortex Analyst writes SQL, Cortex Search finds text.',
-        },
       ],
     },
     {
@@ -1381,18 +1335,6 @@ area({
           ],
         },
         {
-          id: 'whm0',
-          type: 'match',
-          pairs: [
-            ['XS', '1 credit/hr'],
-            ['S', '2 credits/hr'],
-            ['M', '4 credits/hr'],
-            ['L', '8 credits/hr'],
-            ['XL', '16 credits/hr'],
-          ],
-          why: 'Each size up doubles the credits: 1, 2, 4, 8, 16.',
-        },
-        {
           id: 'whb0',
           type: 'fill',
           q: 'ALTER WAREHOUSE wh SET AUTO_SUSPEND = ___;  -- 5 minutes',
@@ -1643,18 +1585,6 @@ area({
           ],
         },
         {
-          id: 'whsm0',
-          type: 'match',
-          pairs: [
-            ['Scale up', 'Complex queries'],
-            ['Scale out', 'Many users'],
-            ['Standard policy', 'Add cluster fast'],
-            ['Economy policy', 'Save credits'],
-            ['Resource monitor', 'Credit limit'],
-          ],
-          why: 'Bigger size for complex queries, more clusters for more users. Standard adds clusters fast, Economy saves credits.',
-        },
-        {
           id: 'whsb0',
           type: 'fill',
           q: 'CREATE WAREHOUSE w MIN_CLUSTER_COUNT=1 ___=4;',
@@ -1874,17 +1804,6 @@ area({
             ['It cannot be shared', 'Secure UDFs are what you share.'],
             ['It must be written in Java', 'Any UDF language can be secure.'],
           ],
-        },
-        {
-          id: 'spm0',
-          type: 'match',
-          pairs: [
-            ['Procedure', 'Run with CALL'],
-            ['UDF', 'Value inside SELECT'],
-            ['UDTF', 'Returns rows'],
-            ['Secure UDF', 'Hides code'],
-          ],
-          why: 'Procedures run with CALL, UDFs return a value inside SELECT, UDTFs return rows and SECURE hides the code.',
         },
         {
           id: 'spb0',

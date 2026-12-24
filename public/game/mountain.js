@@ -15,7 +15,7 @@ const NAMES = EXAM.units,
   STYLES = [
     ['warm', 'Warm-up', 'what you missed'],
     ['new', 'New stuff', 'first looks'],
-    ['match', 'Match-up', 'tap the pairs'],
+    ['mix', 'Quick mix', 'a bit of everything'],
     ['pic', 'Picture round', 'spot it in a diagram'],
     ['fill', 'Fill and order', 'gaps and steps'],
     ['boss', 'Boss round', 'mixed, 3 lives'],

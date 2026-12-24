@@ -261,17 +261,6 @@ area({
           ],
         },
         {
-          id: 'cachem0',
-          type: 'match',
-          pairs: [
-            ['Result cache', '24 hours'],
-            ['Warehouse cache', 'Lost on suspend'],
-            ['Metadata', 'Fast COUNT(*)'],
-            ['Query Profile', 'Find slow step'],
-          ],
-          why: 'The result cache lasts 24 hours, the warehouse cache is lost on suspend, and Query Profile finds the slow step.',
-        },
-        {
           id: 'cachep0',
           type: 'picture',
           q: 'Best first fix for this query?',
@@ -602,17 +591,6 @@ area({
             ['A big aggregation over many partitions', 'It can benefit.'],
             ['An ad-hoc outlier query', 'That is a typical use.'],
           ],
-        },
-        {
-          id: 'perfm0',
-          type: 'match',
-          pairs: [
-            ['Search Optimization', 'Point lookups'],
-            ['Query Acceleration', 'Big outlier scans'],
-            ['Materialized view', 'Repeated aggregate'],
-            ['QUALIFY', 'Filter window results'],
-          ],
-          why: 'Search Optimization is for point lookups, Query Acceleration for big scans, materialized views for repeated totals.',
         },
         {
           id: 'perfb0',
@@ -957,18 +935,6 @@ area({
           ],
         },
         {
-          id: 'semim0',
-          type: 'match',
-          pairs: [
-            ['VARIANT', 'Any value'],
-            ['OBJECT', 'Key-value pairs'],
-            ['ARRAY', 'Ordered list'],
-            ['FLATTEN', 'Explode to rows'],
-            ['::string', 'Cast'],
-          ],
-          why: 'VARIANT holds anything, OBJECT is key-value pairs, ARRAY is an ordered list, FLATTEN makes rows and ::string casts.',
-        },
-        {
           id: 'semib0',
           type: 'fill',
           q: 'SELECT f.value FROM t, LATERAL ___(input => t.v:items) f;',
@@ -1226,17 +1192,6 @@ area({
             ['CREATE TABLE', 'That creates tables.'],
             ['MONITOR', 'It views activity.'],
           ],
-        },
-        {
-          id: 'unsm0',
-          type: 'match',
-          pairs: [
-            ['Scoped URL', '24 hours, your user'],
-            ['Pre-signed URL', 'Anyone, until it expires'],
-            ['Stage file URL', 'Permanent, needs rights'],
-            ['Directory table', 'File catalog'],
-          ],
-          why: 'A scoped URL is yours for 24 hours, a pre-signed URL works for anyone until it expires, and a stage file URL is permanent but checks privileges.',
         },
         {
           id: 'unsb0',

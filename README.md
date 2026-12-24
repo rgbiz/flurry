@@ -45,7 +45,7 @@ flowchart LR
 |---|---|
 | 1. Warm-up | Questions you missed |
 | 2. New stuff | Questions you haven't seen, spread across topics |
-| 3. Match-up | Tap-the-pairs sets, plus a mix |
+| 3. Quick mix | A bit of everything |
 | 4. Picture round | Spot it in a diagram, plus a mix |
 | 5. Fill and order | Fill the gap and order the steps, plus a mix |
 | 6. Boss round | A mix with 3 lives. Lose them all and you retry |
@@ -64,7 +64,7 @@ flowchart LR
 
 **Background sound.** The speaker button up top offers four quiet, original loops (Snowfall, Mountain wind, Cozy cabin, Fireplace) or off. Snowfall plays by default, starting with your first tap.
 
-**Also.** The Review tab has a daily mix and single-topic drills. There are 503 original questions, weighted like the exam outline. Progress is saved on your device, and online once you sign in.
+**Also.** The Review tab has a daily mix and single-topic drills. There are 479 original questions, weighted like the exam outline. Progress is saved on your device, and online once you sign in.
 
 ## What's where
 

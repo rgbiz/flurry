@@ -11,10 +11,6 @@ function whyCard(cls, label, note) {
 }
 function explain(body, it, ok, detail, picks) {
   const name = v => (v.startsWith('<svg') ? 'the picture marked in red' : v);
-  if (it.type === 'm') {
-    body.append(tx('p', '', it.why || ''));
-    return;
-  }
   picks.forEach(v => body.append(whyCard('bad', 'Your pick: ' + name(v), whyNot(it, v))));
   if (!ok && detail) body.append(whyCard('good', 'Correct: ' + detail, it.why));
   else if (it.why) body.append(tx('p', '', it.why));
@@ -75,7 +71,6 @@ function lesson() {
     p: 'Picture round',
     b: 'Fill the blank',
     o: 'Put in order',
-    m: 'Tap the matching pairs',
   }[it.type];
   q.append(tx('div', 'kind', (missedBefore ? 'Back again · ' : '') + kind));
   const tip = () => {
@@ -248,66 +243,6 @@ function lesson() {
     check.onclick = () => {
       order.forEach((v, i) => bs.find(b => b._v === v).classList.add(v === it.steps[i] ? 'good' : 'bad'));
       done(order.join() === it.steps.join(), it.steps.join(' → '));
-    };
-  }
-  if (it.type === 'm') {
-    const grid = el('div', 'pairs');
-    q.append(grid);
-    check.textContent = 'Match them all';
-    const pairs = shuffle(it.pairs).slice(0, 5),
-      left = shuffle(pairs.map((p, i) => [p[0], i, 0])),
-      right = shuffle(pairs.map((p, i) => [p[1], i, 1]));
-    let cur = null,
-      hit = 0,
-      slips = 0;
-    const bs = [];
-    left.forEach((l, n) =>
-      [l, right[n]].forEach(([v, i, side]) => {
-        const b = btn('opt', v, null);
-        b._i = i;
-        b._s = side;
-        bs.push(b);
-        grid.append(b);
-        b.onclick = () => {
-          if (!cur || cur._s === side) {
-            cur && cur.classList.remove('sel');
-            cur = cur === b ? null : b;
-            cur && cur.classList.add('sel');
-            return;
-          }
-          const a = cur;
-          cur = null;
-          a.classList.remove('sel');
-          if (a._i === i) {
-            [a, b].forEach(x => {
-              x.classList.add('good');
-              x.disabled = true;
-              setTimeout(() => x.classList.replace('good', 'matched'), 500);
-            });
-            beep([[880, 0]]);
-            if (++hit === pairs.length) done(slips < 2, '');
-          } else {
-            slips++;
-            [a, b].forEach(x => {
-              x.classList.add('bad');
-              setTimeout(() => x.classList.remove('bad'), 450);
-            });
-            beep(SND.no);
-          }
-        };
-      }),
-    );
-    hint.onclick = () => {
-      hinted = true;
-      const a = bs.find(b => b._s === 0 && !b.disabled);
-      if (!a) return;
-      const b = bs.find(x => x._s === 1 && x._i === a._i);
-      cur && cur.classList.remove('sel');
-      cur = null;
-      a.click();
-      b.click();
-      hint.disabled = true;
-      tip();
     };
   }
 }
