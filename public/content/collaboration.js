@@ -15,7 +15,7 @@ area({
           alt: 'A bank wants to promote a replica in another region. Which edition at least?',
           answer: 'Business Critical',
           hint: 'Switching to a backup is a higher-tier feature.',
-          why: 'The edition aimed at sensitive data and stronger protection. It is the lowest one that lets you switch to a backup account and back.',
+          why: 'The lowest edition that lets you switch to a backup account and back. A replica is a read-only copy of your database, such as one in another region, and any edition can make one. Promoting it makes that copy the live one, say if your main region goes down, and that needs Business Critical.',
           wrong: [
             [
               'Standard',
