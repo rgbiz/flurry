@@ -22,27 +22,56 @@ function freshSpread(list, n) {
   }
   return out;
 }
-// top a lesson up to 10: due misses (no more than 5), then new ones, then whatever you saw longest ago
+// at most this many questions of one type in a lesson, multiple choice included
+const CAP = 3;
+// the first n of a priority list that fit the caps; a narrow pool (one topic) may go over to fill up
+function pick(list, n = 10) {
+  const out = new Set(),
+    used = {};
+  for (const o of list) {
+    if (out.size >= n) break;
+    if (out.has(o) || used[o.type] >= CAP) continue;
+    out.add(o);
+    used[o.type] = (used[o.type] || 0) + 1;
+  }
+  for (const o of list) {
+    if (out.size >= n) break;
+    out.add(o);
+  }
+  return [...out];
+}
+// random order, never the same type twice in a row when the mix allows it
+function spread(items) {
+  const pools = {},
+    out = [];
+  shuffle(items).forEach(o => (pools[o.type] = pools[o.type] || []).push(o));
+  let last;
+  while (out.length < items.length) {
+    const left = items.length - out.length,
+      open = Object.keys(pools).filter(t => pools[t].length),
+      other = open.filter(t => t !== last),
+      can = other.length ? other : open,
+      bag = can.flatMap(t => pools[t].map(() => t));
+    // a type holding more than half of what is left has to go now
+    last = can.find(t => pools[t].length * 2 > left) || bag[Math.floor(Math.random() * bag.length)];
+    out.push(pools[last].pop());
+  }
+  return out;
+}
+// a lesson of 10: the style's own first, then due misses (no more than 5), then new ones,
+// then whatever you saw longest ago
 function ten(first) {
-  const out = [],
-    have = new Set(),
-    add = l => {
-      for (const o of l) {
-        if (out.length >= 10) break;
-        if (!have.has(o)) {
-          have.add(o);
-          out.push(o);
-        }
-      }
-    };
   const all = allItems();
-  add(first);
-  add(shuffle(all.filter(isDue)).slice(0, 5));
-  add(freshSpread(all, 10));
-  add(shuffle(all.filter(isShaky)));
-  add(all.filter(o => S.q[o.id]).sort((a, b) => S.q[a.id].t - S.q[b.id].t));
-  add(shuffle(all));
-  return shuffle(out).map(o => o.id);
+  return spread(
+    pick([
+      ...first,
+      ...shuffle(all.filter(isDue)).slice(0, 5),
+      ...freshSpread(all, 40),
+      ...shuffle(all.filter(isShaky)),
+      ...all.filter(o => S.q[o.id]).sort((a, b) => S.q[a.id].t - S.q[b.id].t),
+      ...shuffle(all),
+    ]),
+  ).map(o => o.id);
 }
 function ofType(types, n) {
   const rank = o => (isDue(o) ? 0 : !S.q[o.id] ? 1 : isShaky(o) ? 2 : 3);
@@ -51,16 +80,11 @@ function ofType(types, n) {
     .slice(0, n);
 }
 function lessonFor(style) {
-  if (style === 'warm')
-    return ten(
-      shuffle(allItems().filter(isShaky))
-        .sort((a, b) => isDue(b) - isDue(a))
-        .slice(0, 10),
-    );
+  if (style === 'warm') return ten(shuffle(allItems().filter(isShaky)).sort((a, b) => isDue(b) - isDue(a)));
   if (style === 'new') return ten(freshSpread(allItems(), 10));
-  if (style === 'spot') return ten(ofType(['s'], 6));
-  if (style === 'pic') return ten(ofType(['p'], 5));
-  if (style === 'fill') return ten(ofType(['b', 'o'], 6));
+  if (style === 'spot') return ten(ofType(['s'], 3));
+  if (style === 'pic') return ten(ofType(['p'], 3));
+  if (style === 'fill') return ten([...ofType(['b'], 3), ...ofType(['o'], 3)]);
   return ten([]);
 }
 function startLesson(n, i) {
@@ -120,14 +144,14 @@ function mix(pool, n = 10) {
   );
   const strong = shuffle(pool.filter(o => S.q[o.id] && S.q[o.id].b < 0)),
     fresh = shuffle(pool.filter(o => !S.q[o.id])).sort((a, b) => w(b) - w(a));
-  const out = shaky.slice(0, 7);
-  out.push(...strong.slice(0, Math.min(3, n - out.length)));
-  for (const src of [fresh, shaky.slice(7), strong.slice(3)])
-    for (const o of src) {
-      if (out.length >= n) break;
-      if (!out.includes(o)) out.push(o);
-    }
-  return shuffle(out).map(o => o.id);
+  const order = [
+    ...shaky.slice(0, 7),
+    ...strong.slice(0, 3),
+    ...fresh,
+    ...shaky.slice(7),
+    ...strong.slice(3),
+  ];
+  return spread(pick(order, n)).map(o => o.id);
 }
 const extraRec = n => S.xs[n] || (S.xs[n] = { stars: 0, starDay: '' });
 function extraPanel(n) {
@@ -172,6 +196,11 @@ function record(id, ok) {
   }
   S.q[id] = r;
 }
+// if the next question is the type you just answered, bring a different one forward
+function nextUp(type) {
+  const j = L.queue.findIndex(x => ITEM[x].type !== type);
+  if (j > 0) L.queue.unshift(...L.queue.splice(j, 1));
+}
 function answered(id, ok, hinted) {
   const k = day(),
     d = S.d[k] || (S.d[k] = { n: 0, x: 0, c: 0 }),
@@ -195,7 +224,8 @@ function answered(id, ok, hinted) {
   } else {
     L.missed++;
     if (L.lives) L.hearts--;
-    L.queue.push(L.queue.shift());
+    L.queue.push(L.queue.shift()); // missed: comes back at the end
   }
+  nextUp(ITEM[id].type);
   save();
 }
