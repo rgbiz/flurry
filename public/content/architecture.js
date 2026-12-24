@@ -1581,6 +1581,7 @@ area({
         {
           id: 'whb0',
           type: 'fill',
+          goal: 'You want the warehouse to switch itself off after 5 idle minutes.',
           q: 'ALTER WAREHOUSE wh SET AUTO_SUSPEND = ___;  -- 5 minutes',
           answer: '300',
           hint: 'Turn five minutes into the unit this setting uses.',
@@ -1594,6 +1595,7 @@ area({
         {
           id: 'whb1',
           type: 'fill',
+          goal: 'You want to set the warehouse to the size that costs 4 credits an hour.',
           q: "ALTER WAREHOUSE wh SET WAREHOUSE_SIZE = '___';  -- 4 credits/hr on Gen1",
           answer: 'MEDIUM',
           hint: 'Sizes go 1, 2, 4, 8 credits an hour.',
@@ -1950,6 +1952,7 @@ area({
         {
           id: 'whsb0',
           type: 'fill',
+          goal: 'You want a warehouse that can run from 1 up to 4 copies as demand changes.',
           q: 'CREATE WAREHOUSE w MIN_CLUSTER_COUNT=1 ___=4;',
           answer: 'MAX_CLUSTER_COUNT',
           hint: 'You have set the lowest number. What else does a range need?',
@@ -1966,6 +1969,7 @@ area({
         {
           id: 'whsb1',
           type: 'fill',
+          goal: 'You want extra clusters to start only when there is plenty of work, to save money.',
           q: "ALTER WAREHOUSE w SET SCALING_POLICY = '___';  -- save credits",
           answer: 'ECONOMY',
           hint: 'Pick the policy name that sounds like saving money.',
@@ -2219,6 +2223,7 @@ area({
         {
           id: 'spb0',
           type: 'fill',
+          goal: 'You want a procedure to use the permissions of whoever runs it.',
           q: "CREATE PROCEDURE p() ... EXECUTE AS ___;  -- use the runner's rights",
           answer: 'CALLER',
           why: "Caller's rights.",
@@ -2231,6 +2236,7 @@ area({
         {
           id: 'spb1',
           type: 'fill',
+          goal: 'You want to run a stored procedure you already made.',
           q: "___ my_proc('2026-01-01');",
           answer: 'CALL',
           why: 'Procedures are called.',

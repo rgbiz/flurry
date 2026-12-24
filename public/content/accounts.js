@@ -281,6 +281,7 @@ area({
         {
           id: 'rolb0',
           type: 'fill',
+          goal: 'You want to give the user rob the analyst role.',
           q: '___ ROLE analyst TO USER rob;',
           answer: 'GRANT',
           why: 'Roles are granted to users.',
@@ -1296,6 +1297,7 @@ area({
         {
           id: 'encb0',
           type: 'fill',
+          goal: "You want a stage whose files are encrypted only on Snowflake's side.",
           q: "CREATE STAGE my_stage ENCRYPTION = (TYPE = '___');  -- server-side only",
           answer: 'SNOWFLAKE_SSE',
           why: 'SSE is server-side encryption.',

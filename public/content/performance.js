@@ -631,6 +631,7 @@ area({
         {
           id: 'perfb0',
           type: 'fill',
+          goal: 'You want only the newest row for each id.',
           q: 'SELECT * FROM t ___ ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC) = 1;',
           answer: 'QUALIFY',
           why: 'QUALIFY filters window results.',
@@ -1009,6 +1010,7 @@ area({
         {
           id: 'semib0',
           type: 'fill',
+          goal: 'You want one row for every item in the list inside each record.',
           q: 'SELECT f.value FROM t, LATERAL ___(input => t.v:items) f;',
           answer: 'FLATTEN',
           why: 'FLATTEN makes one row per element.',
@@ -1452,6 +1454,7 @@ area({
         {
           id: 'unsb0',
           type: 'fill',
+          goal: "You want a list of this stage's files that you can query.",
           q: 'CREATE STAGE docs ___ = (ENABLE = TRUE);',
           answer: 'DIRECTORY',
           hint: "You are switching on the stage's built-in file list.",
@@ -1471,6 +1474,7 @@ area({
         {
           id: 'unsb1',
           type: 'fill',
+          goal: "You added files and want the stage's file list to show them.",
           q: 'ALTER STAGE docs ___;',
           answer: 'REFRESH',
           hint: 'The list is out of date and needs to be read again.',

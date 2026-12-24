@@ -524,6 +524,12 @@ h2 {
     transform: translateX(7px);
   }
 }
+.goal {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin: 8px 0 0;
+}
 .code {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 15px;

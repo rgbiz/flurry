@@ -211,6 +211,7 @@ area({
         {
           id: 'repb0',
           type: 'fill',
+          goal: 'Your main account is down and you want this backup to take over.',
           q: 'ALTER FAILOVER GROUP fg ___;  -- promote in target',
           answer: 'PRIMARY',
           hint: 'The word names what the backup becomes.',
@@ -230,6 +231,7 @@ area({
         {
           id: 'repb1',
           type: 'fill',
+          goal: 'You want a read-only copy, here, of a database that lives in another account.',
           q: 'CREATE DATABASE db_copy AS ___ OF org.acct1.db;',
           answer: 'REPLICA',
           hint: 'The new database is a copy kept in step with one in another account.',
@@ -504,6 +506,7 @@ area({
         {
           id: 'shrb0',
           type: 'fill',
+          goal: 'You want another company to be able to read your orders table.',
           q: 'GRANT SELECT ON TABLE orders TO ___ sales_out;  -- for another company',
           answer: 'SHARE',
           hint: 'Permissions on the table go to the thing that other accounts receive.',
@@ -526,6 +529,7 @@ area({
         {
           id: 'shrb1',
           type: 'fill',
+          goal: 'Another company gave you access to their data and you want to query it.',
           q: 'CREATE DATABASE sales_data FROM ___ provider_acct.sales_out;',
           answer: 'SHARE',
           hint: 'The new database is built from what the provider sent you.',
@@ -742,6 +746,7 @@ area({
         {
           id: 'ttb0',
           type: 'fill',
+          goal: 'You want to see the table as it was one hour ago.',
           q: 'SELECT * FROM t AT (___ => -3600);',
           answer: 'OFFSET',
           why: 'OFFSET is seconds back from now.',
@@ -754,6 +759,7 @@ area({
         {
           id: 'ttb1',
           type: 'fill',
+          goal: 'You want an instant copy of a table that takes no extra storage at first.',
           q: 'CREATE TABLE t2 ___ t;',
           answer: 'CLONE',
           why: 'CLONE is zero-copy.',

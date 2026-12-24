@@ -11,7 +11,7 @@ const DOMAINS = AREAS.map(a => [a.name, a.weight, a.topics.map(t => t.id)]);
 
 function toItem(q, topic) {
   const type = q.type ? TYPES[q.type] : 'c';
-  const item = { id: q.id, type, t: topic.id, why: q.why, hint: q.hint };
+  const item = { id: q.id, type, t: topic.id, why: q.why, hint: q.hint, goal: q.goal };
   if (type === 'o') return { ...item, s: q.q, steps: q.steps };
   // spot the wrong one: the answer to tap is the false line
   if (type === 's') return { ...item, s: q.q, a: [q.falseLine], w: q.trueLines };

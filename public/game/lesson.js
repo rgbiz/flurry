@@ -174,6 +174,7 @@ function lesson() {
   }
   if (it.type === 'b') {
     q.append(tx('h2', '', 'Tap the missing word'));
+    if (it.goal) q.append(tx('p', 'goal', it.goal));
     const code = el('div', 'code'),
       parts = it.s.split('___'),
       slot = tx('span', 'slot', ' ');

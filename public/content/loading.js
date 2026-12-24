@@ -326,6 +326,7 @@ area({
         {
           id: 'stgb0',
           type: 'fill',
+          goal: 'You want to upload a file to the stage that belongs to the sales table.',
           q: 'PUT file:///tmp/sales.csv ___sales;',
           answer: '@%',
           hint: 'You want the built-in stage of the sales table. Which symbol means that?',
@@ -342,6 +343,7 @@ area({
         {
           id: 'stgb1',
           type: 'fill',
+          goal: 'You want a stage on your cloud storage with no keys written into it.',
           q: "CREATE STAGE sales_files URL='s3://my-bucket/sales/' ___ = my_s3_login;",
           answer: 'STORAGE_INTEGRATION',
           hint: 'Which object holds the sign-in to cloud storage?',
@@ -705,6 +707,7 @@ area({
         {
           id: 'cpyb0',
           type: 'fill',
+          goal: 'You want the load to keep going when it hits a bad row.',
           q: "COPY INTO orders FROM @order_files ___ = 'CONTINUE';",
           answer: 'ON_ERROR',
           why: 'ON_ERROR controls what a bad row does.',
@@ -717,6 +720,7 @@ area({
         {
           id: 'cpyb1',
           type: 'fill',
+          goal: 'You want to write the sales table out to files in a stage.',
           q: '___ INTO @my_stage FROM sales;',
           answer: 'COPY',
           why: 'Unloading also uses COPY INTO.',
@@ -1000,6 +1004,7 @@ area({
         {
           id: 'pipeb0',
           type: 'fill',
+          goal: 'You want new files to load on their own as soon as they arrive.',
           q: 'CREATE PIPE load_orders ___ = TRUE AS COPY INTO orders FROM @order_files;',
           answer: 'AUTO_INGEST',
           why: 'AUTO_INGEST uses cloud event notifications.',
@@ -1293,6 +1298,7 @@ area({
         {
           id: 'strb1',
           type: 'fill',
+          goal: 'You just made a task and want to switch it on.',
           q: 'ALTER TASK nightly_load ___;',
           answer: 'RESUME',
           hint: 'A new task starts switched off. Which word switches it on?',
