@@ -57,10 +57,8 @@ function lessonFor(style) {
         .sort((a, b) => isDue(b) - isDue(a))
         .slice(0, 10),
     );
-  if (style === 'new')
-    return ten(
-      freshSpread(allItems(), 10),
-    );
+  if (style === 'new') return ten(freshSpread(allItems(), 10));
+  if (style === 'spot') return ten(ofType(['s'], 6));
   if (style === 'pic') return ten(ofType(['p'], 5));
   if (style === 'fill') return ten(ofType(['b', 'o'], 6));
   return ten([]);

@@ -55,6 +55,13 @@ for (const area of AREAS)
       if (!q.id || ids.has(q.id)) fail(here, 'id is missing or used twice');
       ids.add(q.id);
       if (!q.q) fail(here, 'has no question text');
+      if (q.type === 'spot') {
+        if (!q.falseLine || !(q.trueLines?.length >= 2))
+          fail(here, 'needs a falseLine and 2 or more trueLines');
+        if (repeats([q.falseLine, ...(q.trueLines || [])])) fail(here, 'the same line appears twice');
+        if (!q.why) fail(here, 'has no explanation (why)');
+        continue;
+      }
       if (q.type === 'order') {
         if (!(q.steps?.length >= 2)) fail(here, 'needs 2 or more steps');
         continue;

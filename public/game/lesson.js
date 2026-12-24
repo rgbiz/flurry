@@ -11,6 +11,12 @@ function whyCard(cls, label, note) {
 }
 function explain(body, it, ok, detail, picks) {
   const name = v => (v.startsWith('<svg') ? 'the picture marked in red' : v);
+  if (it.type === 's') {
+    picks.forEach(v => body.append(whyCard('bad', 'Your pick: ' + v, 'That line is true.')));
+    if (ok) body.append(tx('p', '', it.why));
+    else body.append(whyCard('good', 'The false line: ' + it.a[0], it.why));
+    return;
+  }
   picks.forEach(v => body.append(whyCard('bad', 'Your pick: ' + name(v), whyNot(it, v))));
   if (!ok && detail) body.append(whyCard('good', 'Correct: ' + detail, it.why));
   else if (it.why) body.append(tx('p', '', it.why));
@@ -71,6 +77,7 @@ function lesson() {
     p: 'Picture round',
     b: 'Fill the blank',
     o: 'Put in order',
+    s: 'Spot the wrong one',
   }[it.type];
   q.append(tx('div', 'kind', (missedBefore ? 'Back again · ' : '') + kind));
   const tip = () => {
@@ -104,9 +111,9 @@ function lesson() {
     go.focus({ preventScroll: true });
   };
 
-  if (it.type === 'c' || it.type === 'p') {
+  if (it.type === 'c' || it.type === 'p' || it.type === 's') {
     const stem = missedBefore && it.alt ? it.alt : it.s;
-    if (it.type === 'c') {
+    if (it.type !== 'p') {
       const say = el('div', 'say');
       say.append(el('div', 'm', lpal('happy')), tx('div', 'bubble', stem));
       q.append(say);

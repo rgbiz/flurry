@@ -37,6 +37,9 @@ The other types:
 // Fill the blank: put ___ in the text
 { id: 'stg91', type: 'fill', q: '___ @my_stage;', answer: 'LIST', why: '...', wrong: [['SHOW', '...']] },
 
+// Spot the wrong one: one false line among true ones
+{ id: 'stg-spot9', type: 'spot', q: 'Tap the false line about stages.', falseLine: 'PUT downloads files.', trueLines: ['GET downloads files.', 'LIST shows files.'], why: 'PUT uploads.' },
+
 // Put in order: list the steps in the right order
 { id: 'stg93', type: 'order', q: 'Order a file load.', steps: ['PUT', 'COPY INTO', 'SELECT'], why: '...' },
 
