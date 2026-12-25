@@ -1,8 +1,8 @@
 // Settings for the subject being studied. To study something else, start here: docs/new-subject.md.
-window.AREAS = [];
-window.area = a => AREAS.push(a); // each area file in content/ adds one area
+globalThis.AREAS = [];
+globalThis.area = a => AREAS.push(a); // each area file in content/ adds one area
 
-window.EXAM = {
+globalThis.EXAM = {
   // Short name, used in the invite message.
   name: 'SnowPro',
   // Where practice-test scores come from, shown on the Progress tab.

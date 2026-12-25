@@ -75,7 +75,8 @@ public/
   index.html  the page, which lists every file it loads
   styles.css  how it looks
   music/      background loops
-api/          GitHub sign-in and online saving
+api/          GitHub sign-in, online saving, and /api/streak (public: the owner's streak only, for a phone widget)
+public/widget/  the scenes that widget shows
 scripts/      check.mjs, the question check
 docs/         how to use it for another subject
 ```
