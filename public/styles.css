@@ -440,6 +440,19 @@ main {
   text-transform: uppercase;
   margin-bottom: 6px;
 }
+.kind.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.count {
+  flex: none;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
 h2 {
   font-size: 21px;
   font-weight: 900;

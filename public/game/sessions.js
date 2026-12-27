@@ -196,9 +196,11 @@ function record(id, ok) {
   }
   S.q[id] = r;
 }
-// if the next question is the type you just answered, bring a different one forward
+// if the next question is the type you just answered, bring a different one forward.
+// Misses stay at the back until every question has had its first try.
 function nextUp(type) {
-  const j = L.queue.findIndex(x => ITEM[x].type !== type);
+  const redo = !!L.seen[L.queue[0]],
+    j = L.queue.findIndex(x => !!L.seen[x] === redo && ITEM[x].type !== type);
   if (j > 0) L.queue.unshift(...L.queue.splice(j, 1));
 }
 function answered(id, ok, hinted) {

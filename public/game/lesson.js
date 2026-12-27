@@ -79,7 +79,19 @@ function lesson() {
     o: 'Put in order',
     s: 'Spot the wrong one',
   }[it.type];
-  q.append(tx('div', 'kind', (missedBefore ? 'Back again · ' : '') + kind));
+  // first tries count up to the lesson's length; misses coming back have their own count
+  const redo = L.seen[it.id],
+    misses = L.first - L.right,
+    label = tx('div', 'kind top', '');
+  label.append(
+    tx('span', '', (missedBefore && !redo ? 'Back again · ' : '') + kind),
+    tx(
+      'span',
+      'count',
+      redo ? `Redo ${misses - L.queue.length + 1} of ${misses}` : `${L.first + 1} of ${L.total}`,
+    ),
+  );
+  q.append(label);
   const tip = () => {
     const t = tx('div', 'tip', 'Hint: ' + (it.hint || TIPS[it.t]));
     q.append(t);
