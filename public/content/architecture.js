@@ -326,6 +326,53 @@ area({
           ],
           why: 'Warehouses are account-level objects.',
         },
+        {
+          id: 'arc21',
+          q: 'Which TWO jobs belong to the cloud services layer? Choose TWO.',
+          answer: ['Access control', 'Query parsing and optimization'],
+          why: 'Cloud services is the coordinating layer. It checks who may do what and plans each query before compute runs it.',
+          wrong: [
+            ['Running the joins in a query', 'Joins run in the compute layer, on a virtual warehouse.'],
+            ['Storing table files', 'Table files sit in the database storage layer.'],
+          ],
+        },
+        {
+          id: 'arc22',
+          q: 'Which of these can you use on Standard edition?',
+          answer: 'Secure Data Sharing',
+          why: 'Secure Data Sharing lets another account read your data without a copy. It comes with every edition, including Standard.',
+          wrong: [
+            [
+              'Multi-cluster warehouses',
+              'Multi-cluster warehouses add clusters for busy periods and need Enterprise or higher.',
+            ],
+            ['Materialized views', 'Materialized views store query results and need Enterprise or higher.'],
+            [
+              'Search Optimization Service',
+              'Search Optimization speeds up lookups and needs Enterprise or higher.',
+            ],
+          ],
+        },
+        {
+          id: 'arc23',
+          q: 'You have a standard Snowflake table. How can you get at the data held in its storage files?',
+          answer: 'Only by running SQL through Snowflake',
+          why: 'Snowflake manages the files behind a standard table itself. You reach the data only by querying it.',
+          wrong: [
+            [
+              'By browsing the files in your own cloud bucket',
+              'Those files are in storage that Snowflake manages, not in your bucket.',
+            ],
+            [
+              'By downloading them with GET',
+              "GET downloads files from a stage, not a table's storage files.",
+            ],
+            [
+              'By opening them in a Snowsight file browser',
+              'Snowsight shows tables and query results, not the storage files.',
+            ],
+          ],
+        },
       ],
     },
     {
@@ -784,6 +831,34 @@ area({
           ],
           why: 'External tables are read-only.',
         },
+        {
+          id: 'tbl17',
+          q: 'A dynamic table has TARGET_LAG = DOWNSTREAM. When is it refreshed?',
+          answer: 'When a dynamic table that depends on it needs it',
+          why: 'DOWNSTREAM means the table has no time target of its own. It follows the refresh needs of the dynamic tables built on it.',
+          wrong: [
+            ['Every 60 seconds', 'DOWNSTREAM sets no fixed time, so there is no 60 second schedule.'],
+            [
+              'Each time a row changes in its source',
+              'A source change alone does not start a refresh with this setting.',
+            ],
+            [
+              'Only when you drop and recreate it',
+              'Recreating is not needed, because refreshes still happen for dependents.',
+            ],
+          ],
+        },
+        {
+          id: 'tbl18',
+          q: 'In which file format do Snowflake Iceberg tables store their data?',
+          answer: 'Parquet',
+          why: 'Iceberg is an open table format, and Snowflake Iceberg tables keep the data in Parquet files. Parquet stores data by column.',
+          wrong: [
+            ['CSV', 'CSV is plain text used for loading and unloading, not for Iceberg table data.'],
+            ['JSON', 'JSON is a document format, not the data format of these tables.'],
+            ['XML', 'XML is a markup format that Snowflake can load, not an Iceberg data format.'],
+          ],
+        },
       ],
     },
     {
@@ -1226,6 +1301,69 @@ area({
             'AI_TRANSLATE converts text between languages.',
           ],
           why: 'It runs inside Snowflake and uses a warehouse.',
+        },
+        {
+          id: 'tool33',
+          q: 'Which Snowflake CLI command runs a query from your terminal?',
+          answer: 'snow sql -q "SELECT 1"',
+          why: 'snow sql sends SQL to Snowflake, and -q takes the query text. It is the Snowflake CLI way to run a statement.',
+          wrong: [
+            ['snow stage copy', 'This copies files to or from a stage.'],
+            ['snow connection test', 'This checks that a connection works, without running your query.'],
+            ['snow streamlit deploy', 'This uploads a Streamlit app to Snowflake.'],
+          ],
+        },
+        {
+          id: 'toolb0',
+          type: 'fill',
+          goal: 'You want to check that the connection named dev works before using it.',
+          q: 'snow connection ___ -c dev',
+          answer: 'test',
+          hint: 'You only want to try it out.',
+          why: 'snow connection test tries to connect with the named settings. It tells you whether they work.',
+          wrong: [
+            ['add', 'add creates a new connection definition.'],
+            ['list', 'list shows the connections you have defined.'],
+            ['set-default', 'set-default changes which connection is used when you name none.'],
+          ],
+        },
+        {
+          id: 'tool34',
+          q: 'Where does Snowflake CLI keep the connections you define?',
+          answer: 'In a config.toml file on your machine',
+          why: 'Snowflake CLI reads named connections from config.toml, or from connections.toml beside it. You pick one with -c.',
+          wrong: [
+            ['In a table in your database', 'The CLI needs the settings before it can reach any database.'],
+            [
+              'In the warehouse settings',
+              'Warehouse settings control compute, not how your laptop signs in.',
+            ],
+            ['In a resource monitor', 'A resource monitor tracks credit use, not connections.'],
+          ],
+        },
+        {
+          id: 'tool35',
+          q: 'Which TWO must you set when you create a Cortex Search service? Choose TWO.',
+          answer: ['A warehouse', 'A target lag'],
+          why: 'The warehouse builds and refreshes the search index. The target lag says how far behind the source data the service may be.',
+          wrong: [
+            ['A semantic view', 'A semantic view describes tables for Cortex Analyst, not Cortex Search.'],
+            [
+              'A masking policy',
+              'A masking policy hides column values and is not needed to create a search service.',
+            ],
+          ],
+        },
+        {
+          id: 'tool36',
+          q: 'How does your own application send a question to Cortex Analyst?',
+          answer: 'Through its REST API',
+          why: 'Cortex Analyst offers a REST API. The app sends the question and gets back SQL for the data described in the semantic view.',
+          wrong: [
+            ['With the PUT command', 'PUT uploads files to a stage.'],
+            ['Through the Kafka connector', 'The Kafka connector loads Kafka topics into tables.'],
+            ['By creating a pipe', 'A pipe loads files into a table.'],
+          ],
         },
       ],
     },
@@ -1670,6 +1808,83 @@ area({
           ],
           hint: 'Where is the nearby data kept, and what happens to that place?',
           why: "The data kept close by lives on the warehouse's machines. Stopping the warehouse drops it.",
+        },
+        {
+          id: 'wh21',
+          q: 'You load a few dozen files with COPY INTO. What is the likely result of moving from a Small to a 2X-Large warehouse?',
+          answer: 'More credits used, with little or no speed gain',
+          why: 'Files are loaded in parallel, so a few files cannot keep a very large warehouse busy. You pay for the bigger size anyway.',
+          wrong: [
+            [
+              'Every file loads many times faster',
+              'Extra size mainly helps when there are many more files to load at once.',
+            ],
+            [
+              'The files are converted to a faster format',
+              'Warehouse size does not change the format of your files.',
+            ],
+            ['Nothing, because COPY uses no warehouse', 'A bulk COPY INTO does run on your warehouse.'],
+          ],
+        },
+        {
+          id: 'wh22',
+          q: 'When choosing a warehouse size for a bulk load, what should you match it to?',
+          answer: 'The number and size of the files',
+          why: 'The work is spread across the files being loaded. Many files can use a larger warehouse, while a few cannot.',
+          wrong: [
+            ['The number of columns in the table', 'Column count is not the guide for sizing a load.'],
+            [
+              'The Snowflake edition',
+              'Edition changes which features you have, not how big a load needs to be.',
+            ],
+            [
+              'The number of users on the account',
+              'User count matters for concurrency, not for one load job.',
+            ],
+          ],
+        },
+        {
+          id: 'wh23',
+          q: 'By default, what does a Snowpark-optimized warehouse give you compared with a standard one?',
+          answer: 'Much more memory per node',
+          why: 'Snowpark-optimized warehouses default to 16 times the memory per node. That suits memory-heavy code such as model training.',
+          wrong: [
+            ['More clusters', 'Cluster count is set by the multi-cluster settings, not the warehouse type.'],
+            ['Free storage', 'Warehouses are compute, and storage is billed separately.'],
+            ['A longer result cache', 'Result cache lifetime does not depend on the warehouse type.'],
+          ],
+        },
+        {
+          id: 'wh24',
+          q: 'Which statement turns an existing standard warehouse into a Gen2 warehouse?',
+          answer: "ALTER WAREHOUSE wh SET GENERATION = '2'",
+          why: 'GENERATION picks the hardware and software generation of a standard warehouse. Gen2 is the newer one.',
+          wrong: [
+            [
+              "ALTER WAREHOUSE wh SET WAREHOUSE_SIZE = 'GEN2'",
+              'Size is a separate setting such as SMALL or LARGE.',
+            ],
+            [
+              "ALTER WAREHOUSE wh SET WAREHOUSE_TYPE = 'GEN2'",
+              'Type chooses standard or Snowpark-optimized, not the generation.',
+            ],
+            [
+              "ALTER WAREHOUSE wh SET SCALING_POLICY = 'GEN2'",
+              'Scaling policy controls when extra clusters start.',
+            ],
+          ],
+        },
+        {
+          id: 'wh-spot3',
+          type: 'spot',
+          q: 'Tap the false line about choosing a warehouse.',
+          falseLine: 'A bigger warehouse always makes a data load faster.',
+          trueLines: [
+            'Snowpark-optimized warehouses suit memory-heavy jobs.',
+            'Gen2 is not offered for Snowpark-optimized warehouses.',
+            'For many queries at once, adding clusters helps more than a bigger size.',
+          ],
+          why: 'Load speed depends on how many files there are and how big they are. A bigger size can simply cost more.',
         },
       ],
     },

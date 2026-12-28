@@ -126,23 +126,12 @@ function begin(queue, opts) {
   L.wasMet = met(day());
   render();
 }
-// topics under 60% on the latest imported test
-function weakTopics() {
-  const t = Object.values(S.tests)
-    .filter(t => t.topics)
-    .sort((a, b) => b.t - a.t)[0];
-  return new Set(t ? Object.keys(t.topics).filter(k => BY[k] && t.topics[k][0] / t.topics[k][1] < 0.6) : []);
-}
 function mix(pool, n = 10) {
   // mostly shaky, a few you already get right
   const due1 = o => S.q[o.id].b >= 0 && S.q[o.id].due <= day(),
-    weak = weakTopics(),
-    w = o => (weak.has(o.t) ? 1 : 0);
-  const shaky = shuffle(pool.filter(o => S.q[o.id] && S.q[o.id].b >= 0)).sort(
-    (a, b) => due1(b) - due1(a) || w(b) - w(a),
-  );
+    shaky = shuffle(pool.filter(o => S.q[o.id] && S.q[o.id].b >= 0)).sort((a, b) => due1(b) - due1(a));
   const strong = shuffle(pool.filter(o => S.q[o.id] && S.q[o.id].b < 0)),
-    fresh = shuffle(pool.filter(o => !S.q[o.id])).sort((a, b) => w(b) - w(a));
+    fresh = shuffle(pool.filter(o => !S.q[o.id]));
   const order = [
     ...shaky.slice(0, 7),
     ...strong.slice(0, 3),
