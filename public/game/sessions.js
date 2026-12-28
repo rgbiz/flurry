@@ -65,15 +65,20 @@ function weakness(id) {
     shaky = seen.filter(isShaky).length;
   return shaky < 2 ? 0 : shaky / (seen.length + 4);
 }
+// your three weakest topics: lessons lean on these, and Progress names them
+const focusTopics = () =>
+  TOPICS.map(t => [weakness(t.id), t.id])
+    .filter(x => x[0] > 0)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 3)
+    .map(x => x[1]);
 // up to n more questions from your three weakest topics, taking turns: new ones first,
 // then the ones you saw longest ago
 function fromWeak(n) {
   const when = o => (S.q[o.id] ? S.q[o.id].t : 0);
-  const pools = TOPICS.map(t => [weakness(t.id), t.id])
-    .filter(x => x[0] > 0)
-    .sort((a, b) => b[0] - a[0])
-    .slice(0, 3)
-    .map(x => shuffle(BY[x[1]].filter(o => !isShaky(o))).sort((a, b) => when(a) - when(b)));
+  const pools = focusTopics().map(id =>
+    shuffle(BY[id].filter(o => !isShaky(o))).sort((a, b) => when(a) - when(b)),
+  );
   const out = [];
   for (let i = 0; pools.length && out.length < n && i < n; i++)
     pools.forEach(p => p[i] && out.length < n && out.push(p[i]));

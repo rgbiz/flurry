@@ -861,6 +861,10 @@ textarea {
   line-height: 1.4;
   margin: 6px 0 12px;
 }
+.panel p.focus {
+  color: var(--ink);
+  margin-top: 16px;
+}
 .modal {
   position: fixed;
   inset: 0;
