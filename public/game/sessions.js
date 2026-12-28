@@ -89,7 +89,7 @@ function lessonFor(style) {
 }
 function startLesson(n, i) {
   const [style, name] = STYLES[i];
-  begin(lessonFor(style), { kind: 'path', n, i, name, lives: style === 'boss' });
+  begin(lessonFor(style), { kind: 'path', n, i, name });
 }
 function startExtra(n) {
   begin(mix(allItems().filter(o => S.q[o.id])), { kind: 'extra', n, name: 'Extra practice' });
@@ -113,7 +113,6 @@ function begin(queue, opts) {
       queue,
       total: queue.length,
       done: 0,
-      hearts: 3,
       xp: 0,
       first: 0,
       right: 0,
@@ -225,7 +224,6 @@ function answered(id, ok, hinted) {
     L.queue.shift();
   } else {
     L.missed++;
-    if (L.lives) L.hearts--;
     L.queue.push(L.queue.shift()); // missed: comes back at the end
   }
   nextUp(ITEM[id].type);

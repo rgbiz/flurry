@@ -48,7 +48,7 @@ flowchart LR
 | 3. Spot the wrong one | Four lines, tap the false one, plus a mix |
 | 4. Picture round | Spot it in a diagram, plus a mix |
 | 5. Fill and order | Fill the gap and order the steps, plus a mix |
-| 6. Boss round | A mix with 3 lives. Lose them all and you retry |
+| 6. Boss round | A mix of everything. Misses come back until you get them all |
 
 **Memory.** A question you miss comes back after 1 day, then 3, then 7. Get it right each time and it counts as strong. After each answer you see why the right one is right and why each wrong one is wrong.
 
@@ -57,7 +57,7 @@ flowchart LR
 **Check-ins and summit.** At units 10 and 20 you see where you're heading and what to work on. The summit needs all 30 units **and** 80% readiness.
 
 **Daily goal and rewards.**
-- 60 questions a day (about an hour) keeps your streak. 25 December and 1 January are days off.
+- 30 questions a day (about half an hour) keeps your streak. 25 December and 1 January are days off.
 - XP for right answers. A chest after each unit.
 - The friend beside a finished unit offers extra practice: 9 of 10 earns a star, one a day, up to three.
 - A weekly league with cheers. Badges after each week: weekly top XP, perfect week, extra ace, readiness up.
