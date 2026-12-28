@@ -58,14 +58,36 @@ function spread(items) {
   }
   return out;
 }
-// a lesson of 10: the style's own first, then due misses (no more than 5), then new ones,
-// then whatever you saw longest ago
+// how weak you are in a topic, from your own answers: the share of seen questions you still miss.
+// One miss is not a pattern, and the + 4 keeps a barely seen topic from looking worse than it is
+function weakness(id) {
+  const seen = BY[id].filter(o => S.q[o.id]),
+    shaky = seen.filter(isShaky).length;
+  return shaky < 2 ? 0 : shaky / (seen.length + 4);
+}
+// up to n more questions from your three weakest topics, taking turns: new ones first,
+// then the ones you saw longest ago
+function fromWeak(n) {
+  const when = o => (S.q[o.id] ? S.q[o.id].t : 0);
+  const pools = TOPICS.map(t => [weakness(t.id), t.id])
+    .filter(x => x[0] > 0)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 3)
+    .map(x => shuffle(BY[x[1]].filter(o => !isShaky(o))).sort((a, b) => when(a) - when(b)));
+  const out = [];
+  for (let i = 0; pools.length && out.length < n && i < n; i++)
+    pools.forEach(p => p[i] && out.length < n && out.push(p[i]));
+  return out;
+}
+// a lesson of 10: the style's own first, then due misses (no more than 5), then a few from
+// your weak topics, then new ones, then whatever you saw longest ago
 function ten(first) {
   const all = allItems();
   return spread(
     pick([
       ...first,
       ...shuffle(all.filter(isDue)).slice(0, 5),
+      ...fromWeak(3),
       ...freshSpread(all, 40),
       ...shuffle(all.filter(isShaky)),
       ...all.filter(o => S.q[o.id]).sort((a, b) => S.q[a.id].t - S.q[b.id].t),
@@ -127,11 +149,15 @@ function begin(queue, opts) {
   render();
 }
 function mix(pool, n = 10) {
-  // mostly shaky, a few you already get right
+  // mostly shaky, a few you already get right; your weak topics go first
   const due1 = o => S.q[o.id].b >= 0 && S.q[o.id].due <= day(),
-    shaky = shuffle(pool.filter(o => S.q[o.id] && S.q[o.id].b >= 0)).sort((a, b) => due1(b) - due1(a));
+    weak = Object.fromEntries(TOPICS.map(t => [t.id, weakness(t.id)])),
+    byWeak = (a, b) => weak[b.t] - weak[a.t],
+    shaky = shuffle(pool.filter(o => S.q[o.id] && S.q[o.id].b >= 0)).sort(
+      (a, b) => due1(b) - due1(a) || byWeak(a, b),
+    );
   const strong = shuffle(pool.filter(o => S.q[o.id] && S.q[o.id].b < 0)),
-    fresh = shuffle(pool.filter(o => !S.q[o.id]));
+    fresh = shuffle(pool.filter(o => !S.q[o.id])).sort(byWeak);
   const order = [
     ...shaky.slice(0, 7),
     ...strong.slice(0, 3),
