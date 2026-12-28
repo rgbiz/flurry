@@ -18,7 +18,7 @@ const NAMES = EXAM.units,
     ['spot', 'Spot the wrong one', 'find the false line'],
     ['pic', 'Picture round', 'spot it in a diagram'],
     ['fill', 'Fill and order', 'gaps and steps'],
-    ['boss', 'Boss round', 'mixed, 3 lives'],
+    ['boss', 'Boss round', 'mixed, clear them all'],
   ];
 const unitFull = n => STYLES.every((x, i) => S.k[n + '.' + i]);
 const doneUnits = () => {

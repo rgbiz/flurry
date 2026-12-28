@@ -24,7 +24,7 @@ function review(main) {
     tx(
       'p',
       '',
-      'Miss one and it comes back after 1 day, then 3, then 7. Get all three right and it counts as strong. Each mix takes shaky ones first, then a few strong ones so you keep them. No lives lost.',
+      'Miss one and it comes back after 1 day, then 3, then 7. Get all three right and it counts as strong. Each mix takes shaky ones first, then a few strong ones so you keep them.',
     ),
     btn('big', "Start today's mix", startReview),
   );

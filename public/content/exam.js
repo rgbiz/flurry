@@ -11,8 +11,9 @@ globalThis.EXAM = {
   summitAdvice: 'Book the exam.',
   // Readiness goal in tenths of a percent (800 = 80%). The real exam passes at 750 of 1000.
   readinessGoal: 800,
-  // Questions a day that keep the streak. Days before 24 Dec keep the launch goal.
+  // Questions a day that keep the streak. Earlier days keep the goal they had then.
   dailyGoal: day => {
+    if (day >= '2026-12-27') return 30;
     if (day >= '2026-12-24') return 60;
     const weekday = new Date(day + 'T12:00').getDay();
     return weekday === 0 || weekday === 6 ? 15 : 30;

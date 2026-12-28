@@ -30,10 +30,6 @@ function explain(body, it, ok, detail, picks) {
   body.append(more);
 }
 function lesson() {
-  if (L.lives && L.hearts <= 0) {
-    view = 'fail';
-    return render();
-  }
   if (!L.queue.length) {
     view = 'done';
     return finishSession();
@@ -57,7 +53,7 @@ function lesson() {
       ]),
     ),
     el('div', 'bar', `<i style="width:${(L.done / L.total) * 100}%"></i>`),
-    el('div', 'stat', L.lives ? I.heart + `<span>${L.hearts}</span>` : I.redo),
+    el('div', 'stat', I.redo),
     musicButton(),
   );
   $('.x', head).setAttribute('aria-label', 'Quit lesson');
@@ -104,8 +100,6 @@ function lesson() {
     answered(it.id, ok, hinted);
     beep(ok ? SND.ok : SND.no);
     $('.bar i', head).style.width = (L.done / L.total) * 100 + '%';
-    const hs = $('.stat span', head);
-    if (hs) hs.textContent = L.hearts;
     const sh = el('div', 'sheet' + (ok ? '' : ' no'));
     sh.append(
       tx(
@@ -269,7 +263,6 @@ function lesson() {
 function finishSession() {
   const k = day(),
     d = S.d[k] || (S.d[k] = { n: 0, x: 0, c: 0 });
-  let bonus = L.lives ? L.hearts * 2 : 0;
   if (L.kind === 'path') {
     const was = unitFull(L.n);
     S.k[L.n + '.' + L.i] = S.k[L.n + '.' + L.i] || Date.now();
@@ -284,8 +277,6 @@ function finishSession() {
     }
     if (L.right >= 9) S.aces[day()] = 1;
   }
-  d.x += bonus;
-  L.xp += bonus;
   L.secs = Math.round((Date.now() - L.t0) / 1000);
   L.newStreak = !L.wasMet && met(k);
   save();
@@ -339,22 +330,6 @@ function finished() {
     c.append(btn('big', L.cleared && !left ? 'Bonus: start unit ' + (L.cleared + 1) : 'Keep going', goNext));
   c.append(
     btn(go ? 'link' : 'big', go ? 'Back to the mountain' : 'Continue', () => {
-      view = 'home';
-      render();
-    }),
-  );
-}
-function failed() {
-  const main = el('main'),
-    c = el('div', 'center');
-  main.append(c);
-  app.append(main);
-  c.append(
-    el('div', 'm', lpal('sad')),
-    tx('h1', '', 'Out of lives'),
-    tx('p', '', 'Your answers still count toward today. Try the lesson again with a fresh mix.'),
-    btn('big', 'Try again', () => startLesson(L.n, L.i)),
-    btn('link', 'Back to the mountain', () => {
       view = 'home';
       render();
     }),

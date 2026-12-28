@@ -72,7 +72,7 @@ async function push() {
     synced = 'online';
     if (r.av && !AV) {
       AV = r.av;
-      if (view !== 'lesson' && view !== 'done' && view !== 'fail') render();
+      if (view !== 'lesson' && view !== 'done') render();
     }
   } catch (e) {
     synced = 'phone';
@@ -112,7 +112,7 @@ async function connect() {
       fresh = fresh.concat(award());
       save();
     }
-    if (view !== 'lesson' && view !== 'done' && view !== 'fail') render();
+    if (view !== 'lesson' && view !== 'done') render();
   } catch (e) {
     synced = 'phone';
     if (view === 'who') render();

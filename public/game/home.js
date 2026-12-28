@@ -11,7 +11,6 @@ function render() {
   }
   if (view === 'lesson') return lesson();
   if (view === 'done') return finished();
-  if (view === 'fail') return failed();
   const t = today(),
     goal = goalFor(day()),
     top = el('div', 'top');
