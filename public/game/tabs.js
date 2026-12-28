@@ -120,6 +120,16 @@ function stats(main) {
     );
     p.append(row, el('div', 'bar', `<i style="width:${d.pct * 100}%"></i>`));
   });
+  const focus = focusTopics().map(id => TOPICS.find(t => t.id === id).name);
+  if (focus.length) {
+    const line = el('p', 'focus');
+    line.append(
+      'You are getting extra questions on ',
+      tx('b', '', focus.join(' · ')),
+      ' because you still miss some there.',
+    );
+    p.append(line);
+  }
   const inp = el('input');
   inp.id = 'test';
   inp.type = 'number';
