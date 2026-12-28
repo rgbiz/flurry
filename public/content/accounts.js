@@ -612,6 +612,23 @@ area({
           ],
           why: 'Snowflake is the service provider and Okta is the identity provider.',
         },
+        {
+          id: 'auth17',
+          q: 'Your organization is ACME and the account is SALES_EU. Which address reaches it?',
+          answer: 'acme-sales_eu.snowflakecomputing.com',
+          why: 'The preferred identifier is the organization name, a hyphen, then the account name. That goes in front of snowflakecomputing.com.',
+          wrong: [
+            [
+              'acme.sales_eu.snowflakecomputing.com',
+              'The dot form of the two names is used in SQL, not in the address.',
+            ],
+            [
+              'sales_eu-acme.snowflakecomputing.com',
+              'The organization name comes first, not the account name.',
+            ],
+            ['snowflakecomputing.com/acme/sales_eu', 'The account is named in the host, not in a path.'],
+          ],
+        },
       ],
     },
     {
@@ -884,6 +901,84 @@ area({
             'Trust Center runs security checks.',
           ],
           why: 'It decides which rows come back. Masking handles column values.',
+        },
+        {
+          id: 'gov17',
+          q: 'In Trust Center, what is a violation, as opposed to a detection?',
+          answer: 'A setup problem that stays until you fix it',
+          why: 'A violation is a setting that breaks a security recommendation, so it persists. A detection records a one-time event.',
+          wrong: [
+            [
+              'A one-time event such as a suspicious sign-in',
+              'That is a detection, which records something that happened.',
+            ],
+            [
+              'A query that ran longer than its timeout',
+              'Timeouts are warehouse settings, not Trust Center findings.',
+            ],
+            ['A warehouse that passed its credit limit', 'A resource monitor handles credit limits.'],
+          ],
+        },
+        {
+          id: 'gov18',
+          q: 'What do you grant a role so it can view Trust Center?',
+          answer: 'The SNOWFLAKE.TRUST_CENTER_VIEWER application role',
+          why: 'Trust Center access comes from its own application roles. The viewer role lets you look, and the admin role also lets you manage.',
+          wrong: [
+            ['The PUBLIC role', 'Every user already has PUBLIC, and it does not open Trust Center.'],
+            ['The USERADMIN role', 'USERADMIN creates users and roles.'],
+            ['SELECT on a schema of your own tables', 'Table access does not give access to Trust Center.'],
+          ],
+        },
+        {
+          id: 'gov19',
+          q: 'What is the minimum edition for data lineage?',
+          answer: 'Enterprise',
+          why: 'Data lineage shows where data came from and where it went. It needs Enterprise edition or higher.',
+          wrong: [
+            ['Standard', 'Standard does not include data lineage.'],
+            ['Business Critical', 'It includes lineage, but it is not the minimum.'],
+            ['Virtual Private Snowflake', 'It includes lineage, but it is not the minimum.'],
+          ],
+        },
+        {
+          id: 'govb0',
+          type: 'fill',
+          goal: 'You want to use SQL to list what is built from the orders table.',
+          q: "SELECT * FROM TABLE(SNOWFLAKE.CORE.___('db.sch.orders', 'TABLE', 'DOWNSTREAM'));",
+          answer: 'GET_LINEAGE',
+          hint: 'The function is named after what you are tracing.',
+          why: 'GET_LINEAGE returns the objects upstream or downstream of the one you name. It gives lineage without opening Snowsight.',
+          wrong: [
+            ['GET_DDL', 'GET_DDL returns the statement that defines an object.'],
+            ['GET_PATH', 'GET_PATH reads a value from semi-structured data.'],
+            ['GET_PRESIGNED_URL', 'GET_PRESIGNED_URL makes a link to a staged file.'],
+          ],
+        },
+        {
+          id: 'gov20',
+          q: 'What does a privacy policy assign to a user so that their queries are limited?',
+          answer: 'A privacy budget',
+          why: 'A privacy policy applies differential privacy. The budget caps how much the user can learn about individuals through queries.',
+          wrong: [
+            ['A resource monitor', 'A resource monitor limits credits, not what a query can reveal.'],
+            ['A network policy', 'A network policy limits where connections come from.'],
+            ['A scaling policy', 'A scaling policy controls warehouse clusters.'],
+          ],
+        },
+        {
+          id: 'gov21',
+          q: 'In differential privacy, what is the entity key?',
+          answer: 'The column that shows which rows belong to the same individual',
+          why: 'The entity key identifies each entity, such as a customer. Snowflake then protects the whole entity and not only single rows.',
+          wrong: [
+            [
+              'The key that encrypts the table',
+              'Encryption keys protect stored data, which is a different job.',
+            ],
+            ['The clustering key used for pruning', 'A clustering key is about query speed.'],
+            ['A primary key that Snowflake enforces', 'Standard tables do not enforce primary keys.'],
+          ],
         },
       ],
     },

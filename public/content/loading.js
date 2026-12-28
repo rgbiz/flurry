@@ -1063,6 +1063,27 @@ area({
           ],
           why: 'It only covers files staged in the last 7 days.',
         },
+        {
+          id: 'pipe17',
+          q: 'In an API integration, what does API_ALLOWED_PREFIXES do?',
+          answer: 'Limits which URLs the integration may reach',
+          why: 'An API integration stores the settings for an HTTPS service. The allowed prefixes are the only URL paths it may call.',
+          wrong: [
+            ['Picks which staged file names get loaded', 'The PATTERN option of COPY picks files.'],
+            ['Lists the IP addresses that may sign in', 'A network policy does that.'],
+            ['Names the roles that may use the integration', 'Roles get access through grants.'],
+          ],
+        },
+        {
+          id: 'pipe18',
+          q: 'Which TWO are Snowflake drivers you can use from application code? Choose TWO.',
+          answer: ['Go Snowflake Driver', 'Node.js Driver'],
+          why: 'A driver lets a program connect to Snowflake and run SQL. Snowflake provides them for Go, Node.js and other languages.',
+          wrong: [
+            ['Snowpipe', 'Snowpipe loads files into tables.'],
+            ['Snowsight', 'Snowsight is the web interface.'],
+          ],
+        },
       ],
     },
     {

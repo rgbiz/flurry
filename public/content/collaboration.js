@@ -965,6 +965,70 @@ area({
           ],
           why: 'Only approved queries and aggregated results come out.',
         },
+        {
+          id: 'mkt7',
+          q: 'What makes a public listing different from a private one?',
+          answer: 'Anyone browsing Snowflake Marketplace can find it',
+          why: 'A public listing is shown on the Marketplace. A private listing is offered only to the consumers you choose.',
+          wrong: [
+            ['It is always free', 'A public listing can also be a trial or paid.'],
+            [
+              'It copies the data into every account at once',
+              'Publishing a listing does not push data into every account.',
+            ],
+            ['It can be used only in one region', 'A listing can be offered to consumers in other regions.'],
+          ],
+        },
+        {
+          id: 'mkt8',
+          q: 'What must a provider set up before publishing a listing on Snowflake Marketplace?',
+          answer: 'A provider profile',
+          why: 'The profile tells consumers who is offering the listing. Snowflake requires one for Marketplace publishing.',
+          wrong: [
+            ['A reader account', 'A reader account is for someone with no Snowflake account.'],
+            ['A failover group', 'A failover group is used for replication and failover.'],
+            ['A resource monitor', 'A resource monitor tracks credit use.'],
+          ],
+        },
+        {
+          id: 'mkt9',
+          q: 'Which part of a Native App runs SQL when a consumer installs or upgrades it?',
+          answer: 'The setup script',
+          why: 'The setup script holds the SQL that builds the app in the consumer account. The manifest points to it.',
+          wrong: [
+            ['The manifest file', 'The manifest holds settings, including where the setup script is.'],
+            ['The listing', 'The listing is how the app is offered to consumers.'],
+            ['config.toml', 'config.toml holds Snowflake CLI connections.'],
+          ],
+        },
+        {
+          id: 'mkt10',
+          q: 'You want to reshare data with a different company. How must you have received it?',
+          answer: 'Through a listing whose provider allows resharing',
+          why: 'Resharing outside your organization works through listings, and the provider controls whether it is allowed.',
+          wrong: [
+            ['Through a direct share', 'A direct share can be reshared only within your own organization.'],
+            [
+              'Through a reader account',
+              "A reader account is for reading a provider's data, not passing it to another company.",
+            ],
+            ['Through a network policy', 'A network policy limits connections and shares no data.'],
+          ],
+        },
+        {
+          id: 'mkt11',
+          q: 'How does a resharer pass on data it received through a listing?',
+          answer: 'By creating views on it and sharing those views',
+          why: 'The resharer builds new views over the incoming data and shares them. The data is not copied.',
+          wrong: [
+            ['By cloning the shared database', 'A shared database cannot be cloned.'],
+            ['By updating the shared tables', 'Shared data is read-only for the consumer.'],
+            [
+              'By giving the other company a sign-in to your account',
+              'A sign-in hands over your account, which is not resharing.',
+            ],
+          ],
+        },
       ],
     },
   ],
